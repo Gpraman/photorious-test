@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PHOTORIOUS — Photography Portfolio</title>
-    <meta name="description" content="PHOTORIOUS — Fine Art, City Life, Architectural, Landscape, Aerial Photography & Mobilography.">
+    <title>PHOTORIOUS — George Panagopoulos Photography</title>
+    <meta name="description" content="PHOTORIOUS (www.photorious.gr) — George Panagopoulos Photography. Fine Art, City Life, Landscape, Architectural, Aerial Photography & Mobilography.">
 
-    <!-- Google Fonts: Playfair Display (Editorial Serif) & Montserrat/Inter (Clean Sans) με πλήρη υποστήριξη Ελληνικών -->
+    <!-- Google Fonts: Playfair Display (Serif), Montserrat & Inter (Sans) με πλήρη υποστήριξη Ελληνικών -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Montserrat:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
@@ -35,7 +35,7 @@
     </script>
 
     <style>
-        /* Βασικές ρυθμίσεις σκούρου θέματος */
+        /* Βασικό σκούρο κινηματογραφικό θέμα */
         body {
             background-color: #000000;
             color: #ffffff;
@@ -43,55 +43,79 @@
             overflow-x: hidden;
         }
 
-        /* Προσαρμοσμένη μπάρα κύλισης (Scrollbar) */
-        ::-webkit-scrollbar {
-            width: 8px;
+        /* Προσαρμοσμένη μπάρα κύλισης */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #000000; }
+        ::-webkit-scrollbar-thumb { background: #262626; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #404040; }
+
+        /* 1. Intro Preloader (~0.8s) */
+        #preloader {
+            transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.7s ease;
         }
-        ::-webkit-scrollbar-track {
-            background: #000000;
+        #preloader.fade-out {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
         }
-        ::-webkit-scrollbar-thumb {
-            background: #262626;
-            border-radius: 4px;
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(180deg); }
         }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #404040;
+        .preloader-aperture {
+            animation: spinSlow 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
         }
 
-        /* Εφέ Ken Burns για το κεντρικό Slider */
-        @keyframes kenBurns {
-            0% {
-                transform: scale(1);
-            }
-            100% {
-                transform: scale(1.07);
-            }
+        /* 2. Hero Ken Burns (Αργό zoom-in) */
+        @keyframes heroKenBurns {
+            0% { transform: scale(1.0); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1.0); }
+        }
+        .hero-ken-burns {
+            animation: heroKenBurns 26s ease-in-out infinite;
+            will-change: transform;
+        }
+
+        /* Ken Burns για το ενεργό slide του Category Slider */
+        @keyframes slideKenBurns {
+            0% { transform: scale(1.0); }
+            100% { transform: scale(1.06); }
         }
         .slide-active .slide-bg {
-            animation: kenBurns 8s ease-out forwards;
+            animation: slideKenBurns 7.5s ease-out forwards;
         }
 
-        /* Απαλή εμφάνιση στοιχείων κατά το scroll */
+        /* 3. Ομαλή εμφάνιση σελίδας (Page Transition) */
+        @keyframes pageFadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .page-enter {
+            animation: pageFadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* 4. Scroll Reveal */
         .reveal {
             opacity: 0;
-            transform: translateY(24px);
-            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            transform: translateY(22px);
+            transition: opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1), transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .reveal.visible {
             opacity: 1;
             transform: translateY(0);
         }
 
-        /* Εφέ παλμού για το βελάκι SCROLL */
+        /* Βελάκι SCROLL */
         @keyframes gentleBounce {
-            0%, 100% { transform: translateY(0); opacity: 0.7; }
-            50% { transform: translateY(6px); opacity: 1; }
+            0%, 100% { transform: translateY(0); opacity: 0.65; }
+            50% { transform: translateY(7px); opacity: 1; }
         }
         .animate-scroll-arrow {
             animation: gentleBounce 2.2s infinite ease-in-out;
         }
 
-        /* Dropdown μενού για Desktop */
+        /* Desktop Dropdown */
         .dropdown:hover .dropdown-menu {
             opacity: 1;
             visibility: visible;
@@ -101,44 +125,87 @@
             opacity: 0;
             visibility: hidden;
             transform: translateY(8px);
-            transition: all 0.25s ease;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Crossfade Lightbox */
+        #lightbox-img {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        #lightbox-img.switching {
+            opacity: 0;
+            transform: scale(0.98);
+        }
+
+        /* Active Nav Link */
+        .nav-link.active {
+            color: #ffffff;
+            position: relative;
+        }
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -6px;
+            height: 1px;
+            background-color: #ffffff;
         }
     </style>
 </head>
-<body class="bg-pureblack text-white antialiased selection:bg-white selection:text-black">
+<body class="bg-pureblack text-white antialiased selection:bg-white selection:text-black min-h-screen flex flex-col">
 
     <!-- =====================================================================
-         1. FULL-BLEED HERO SECTION (100vh, χωρίς μενού από πάνω)
+         0. INTRO PRELOADER (~0.8s στην αρχική φόρτωση)
     ====================================================================== -->
-    <section id="top" class="relative w-full h-screen overflow-hidden flex items-end justify-center">
-        <!-- Κεντρική φωτογραφία Hero (μπορείτε να την αντικαταστήσετε με images/hero.jpg) -->
-        <img 
-            src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=2000&q=85" 
-            alt="PHOTORIOUS Sunset Seascape"
-            onerror="this.src='https://placehold.co/1920x1080/0a0a0a/555555?text=PHOTORIOUS+HERO'"
-            class="absolute inset-0 w-full h-full object-cover object-center scale-105 transition-transform duration-1000"
-        >
-        <!-- Διακριτικό σκοτείνιασμα (vignette) -->
-        <div class="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/75"></div>
+    <div id="preloader" class="fixed inset-0 z-[100] bg-pureblack flex flex-col items-center justify-center">
+        <svg class="w-11 h-11 text-white/90 preloader-aperture mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="14.31" y1="8" x2="20.05" y2="17.94"/>
+            <line x1="9.69" y1="8" x2="21.17" y2="8"/>
+            <line x1="7.38" y1="12" x2="13.12" y2="2.06"/>
+            <line x1="9.69" y1="16" x2="3.95" y2="6.06"/>
+            <line x1="14.31" y1="16" x2="2.83" y2="16"/>
+            <line x1="16.62" y1="12" x2="10.88" y2="21.94"/>
+        </svg>
+        <span class="font-sans text-sm sm:text-base tracking-[0.5em] uppercase text-white font-light pl-[0.5em]">PHOTORIOUS</span>
+    </div>
 
-        <!-- Ένδειξη SCROLL στο κάτω κέντρο -->
-        <a href="#main-header" class="relative z-10 mb-10 flex flex-col items-center gap-2 text-white/80 hover:text-white transition-colors group">
-            <span class="font-sans text-[11px] tracking-[0.35em] uppercase font-light">SCROLL</span>
+    <!-- =====================================================================
+         1. FULL-SCREEN HERO SECTION (Εμφανίζεται ΜΟΝΟ στη σελίδα #home)
+    ====================================================================== -->
+    <section id="home-hero" class="relative w-full h-screen overflow-hidden flex items-end justify-center bg-pureblack">
+        <div id="hero-parallax" class="absolute inset-0 w-full h-full will-change-transform">
+            <img 
+                id="hero-img"
+                src="" 
+                alt="PHOTORIOUS Hero Seascape"
+                onerror="this.src='https://placehold.co/1920x1080/0a0a0a/555555?text=PHOTORIOUS'"
+                class="w-full h-full object-cover object-center hero-ken-burns"
+            >
+        </div>
+        <div class="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/80 pointer-events-none"></div>
+
+        <!-- Ένδειξη SCROLL -->
+        <button onclick="scrollToHeader()" aria-label="Κύλιση στο περιεχόμενο" class="relative z-10 mb-10 flex flex-col items-center gap-2 text-white/80 hover:text-white transition-colors p-3 cursor-pointer">
+            <span class="font-sans text-[11px] tracking-[0.38em] uppercase font-light pl-[0.38em]">SCROLL</span>
             <svg class="w-4 h-4 animate-scroll-arrow" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
             </svg>
-        </a>
+        </button>
     </section>
 
     <!-- =====================================================================
-         2. STICKY HEADER & NAVIGATION (Αμέσως κάτω από το Hero)
+         2. STICKY HEADER & NAVIGATION
+         - Στο #home: κάτω από το Hero και γίνεται sticky στο scroll
+         - Σε όλες τις άλλες σελίδες: κάθεται καθαρά στην κορυφή
     ====================================================================== -->
     <header id="main-header" class="sticky top-0 z-40 bg-pureblack/95 backdrop-blur-md border-b border-borderdark transition-all">
-        <!-- Πάνω σειρά: Social (Αριστερά) | Λογότυπο (Κέντρο) | Αναζήτηση & Mobile Menu (Δεξιά) -->
+        <!-- Πάνω σειρά: Socials | Λογότυπο | Αναζήτηση & Mobile Menu -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-center justify-between">
             
-            <!-- Social Media Icons (Αριστερά) -->
-            <div class="flex items-center gap-2.5 w-1/3">
+            <!-- Social Icons -->
+            <div class="flex items-center gap-2.5 w-1/4 sm:w-1/3">
                 <a href="https://facebook.com" target="_blank" rel="noopener" aria-label="Facebook" class="w-8 h-8 rounded-full border border-white/20 flex items-center justify-center text-white/70 hover:text-white hover:border-white transition-all">
                     <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>
                 </a>
@@ -150,29 +217,33 @@
                 </a>
             </div>
 
-            <!-- Κεντρικό Λογότυπο (Κέντρο) -->
-            <a href="#top" class="flex flex-col items-center justify-center group w-1/3">
-                <!-- Minimalist Camera Aperture SVG -->
-                <svg class="w-7 h-7 text-white/90 group-hover:rotate-45 transition-transform duration-700 mb-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
-                    <circle cx="12" cy="12" r="10"/>
-                    <line x1="14.31" y1="8" x2="20.05" y2="17.94"/>
-                    <line x1="9.69" y1="8" x2="21.17" y2="8"/>
-                    <line x1="7.38" y1="12" x2="13.12" y2="2.06"/>
-                    <line x1="9.69" y1="16" x2="3.95" y2="6.06"/>
-                    <line x1="14.31" y1="16" x2="2.83" y2="16"/>
-                    <line x1="16.62" y1="12" x2="10.88" y2="21.94"/>
-                </svg>
-                <span class="font-sans text-xs sm:text-sm tracking-[0.42em] uppercase text-white font-normal pl-[0.42em]">PHOTORIOUS</span>
+            <!-- Κεντρικό Λογότυπο -->
+            <a href="#home" class="flex flex-col items-center justify-center group w-2/4 sm:w-1/3 text-center">
+                <div class="flex items-center gap-2 mb-1">
+                    <svg class="w-6 h-6 text-white/90 group-hover:rotate-45 transition-transform duration-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="14.31" y1="8" x2="20.05" y2="17.94"/>
+                        <line x1="9.69" y1="8" x2="21.17" y2="8"/>
+                        <line x1="7.38" y1="12" x2="13.12" y2="2.06"/>
+                        <line x1="9.69" y1="16" x2="3.95" y2="6.06"/>
+                        <line x1="14.31" y1="16" x2="2.83" y2="16"/>
+                        <line x1="16.62" y1="12" x2="10.88" y2="21.94"/>
+                    </svg>
+                    <span class="hidden sm:block text-[9px] leading-tight text-left text-silver tracking-wider font-light">
+                        George Panagopoulos<br>Photography
+                    </span>
+                </div>
+                <span class="font-sans text-xs sm:text-sm tracking-[0.45em] uppercase text-white font-normal pl-[0.45em]">PHOTORIOUS</span>
             </a>
 
-            <!-- Αναζήτηση & Mobile Menu Button (Δεξιά) -->
-            <div class="flex items-center justify-end gap-3 w-1/3">
-                <button id="open-search-btn" aria-label="Search" class="p-2 text-white/70 hover:text-white transition-colors">
+            <!-- Αναζήτηση & Mobile Menu -->
+            <div class="flex items-center justify-end gap-2 w-1/4 sm:w-1/3">
+                <button id="open-search-btn" aria-label="Αναζήτηση" class="p-2.5 text-white/70 hover:text-white transition-colors">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
                     </svg>
                 </button>
-                <button id="mobile-menu-btn" aria-label="Open Menu" class="lg:hidden p-2 text-white/80 hover:text-white transition-colors">
+                <button id="mobile-menu-btn" aria-label="Άνοιγμα μενού" class="lg:hidden p-2.5 text-white/80 hover:text-white transition-colors">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
                     </svg>
@@ -180,34 +251,34 @@
             </div>
         </div>
 
-        <!-- Κάτω σειρά: Desktop Navigation -->
-        <nav class="hidden lg:block border-t border-borderdark/80 bg-charcoal/90">
+        <!-- Κάτω σειρά: Desktop Navigation Bar -->
+        <nav class="hidden lg:block border-t border-borderdark/80 bg-charcoal/95">
             <ul class="max-w-7xl mx-auto px-4 flex items-center justify-center gap-7 py-3.5 font-sans text-[11px] tracking-[0.2em] uppercase text-silver">
-                <li><a href="#top" class="text-white hover:text-white transition-colors">HOME</a></li>
+                <li><a href="#home" data-route="home" class="nav-link hover:text-white transition-colors">HOME</a></li>
                 
                 <!-- GALLERY Dropdown -->
                 <li class="relative dropdown">
-                    <a href="#gallery" class="flex items-center gap-1 hover:text-white transition-colors py-1">
+                    <a href="#gallery" data-route="gallery" class="nav-link flex items-center gap-1 hover:text-white transition-colors py-1">
                         GALLERY
                         <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
                         </svg>
                     </a>
                     <ul class="dropdown-menu absolute left-0 top-full mt-2 w-56 bg-surface border border-borderdark rounded-md shadow-2xl py-2 z-50">
-                        <li><button onclick="navigateToCategory('City Life')" class="w-full text-left px-5 py-2.5 text-[10px] tracking-[0.2em] text-silver hover:text-white hover:bg-white/5 transition-colors">CITY LIFE</button></li>
-                        <li><button onclick="navigateToCategory('Landscape')" class="w-full text-left px-5 py-2.5 text-[10px] tracking-[0.2em] text-silver hover:text-white hover:bg-white/5 transition-colors">LANDSCAPE</button></li>
-                        <li><button onclick="navigateToCategory('Architectural')" class="w-full text-left px-5 py-2.5 text-[10px] tracking-[0.2em] text-silver hover:text-white hover:bg-white/5 transition-colors">ARCHITECTURAL</button></li>
-                        <li><button onclick="navigateToCategory('Aerial Photography')" class="w-full text-left px-5 py-2.5 text-[10px] tracking-[0.2em] text-silver hover:text-white hover:bg-white/5 transition-colors">AERIAL PHOTOGRAPHY</button></li>
-                        <li><button onclick="navigateToCategory('Mobilography')" class="w-full text-left px-5 py-2.5 text-[10px] tracking-[0.2em] text-silver hover:text-white hover:bg-white/5 transition-colors">MOBILOGRAPHY</button></li>
+                        <li><a href="#city-life" class="block px-5 py-2.5 text-[10px] tracking-[0.2em] text-silver hover:text-white hover:bg-white/5 transition-colors">CITY LIFE</a></li>
+                        <li><a href="#landscape" class="block px-5 py-2.5 text-[10px] tracking-[0.2em] text-silver hover:text-white hover:bg-white/5 transition-colors">LANDSCAPE</a></li>
+                        <li><a href="#architectural" class="block px-5 py-2.5 text-[10px] tracking-[0.2em] text-silver hover:text-white hover:bg-white/5 transition-colors">ARCHITECTURAL</a></li>
+                        <li><a href="#aerial" class="block px-5 py-2.5 text-[10px] tracking-[0.2em] text-silver hover:text-white hover:bg-white/5 transition-colors">AERIAL PHOTOGRAPHY</a></li>
+                        <li><a href="#mobilography" class="block px-5 py-2.5 text-[10px] tracking-[0.2em] text-silver hover:text-white hover:bg-white/5 transition-colors">MOBILOGRAPHY</a></li>
                     </ul>
                 </li>
 
-                <li><a href="#stories" class="hover:text-white transition-colors">SHORT PHOTO STORIES</a></li>
-                <li><a href="#films" class="hover:text-white transition-colors">SHORT FILMS</a></li>
-                <li><a href="#mentor" class="hover:text-white transition-colors">THE MENTOR PROJECT</a></li>
-                <li><a href="#about" class="hover:text-white transition-colors">ABOUT ME</a></li>
-                <li><a href="#achievements" class="hover:text-white transition-colors">ACHIEVEMENTS</a></li>
-                <li><a href="#contact" class="hover:text-white transition-colors">CONTACT</a></li>
+                <li><a href="#stories" data-route="stories" class="nav-link hover:text-white transition-colors">SHORT PHOTO STORIES</a></li>
+                <li><a href="#films" data-route="films" class="nav-link hover:text-white transition-colors">SHORT FILMS</a></li>
+                <li><a href="#mentor" data-route="mentor" class="nav-link hover:text-white transition-colors">THE MENTOR PROJECT</a></li>
+                <li><a href="#about" data-route="about" class="nav-link hover:text-white transition-colors">ABOUT ME</a></li>
+                <li><a href="#achievements" data-route="achievements" class="nav-link hover:text-white transition-colors">ACHIEVEMENTS</a></li>
+                <li><a href="#contact" data-route="contact" class="nav-link hover:text-white transition-colors">CONTACT</a></li>
             </ul>
         </nav>
     </header>
@@ -216,265 +287,83 @@
     <div id="mobile-drawer" class="fixed inset-0 z-50 bg-pureblack/98 backdrop-blur-xl hidden flex-col p-6 overflow-y-auto">
         <div class="flex items-center justify-between pb-6 border-b border-borderdark">
             <span class="font-sans text-xs tracking-[0.35em] uppercase">PHOTORIOUS</span>
-            <button id="close-mobile-menu" class="p-2 text-white/70 hover:text-white">
+            <button id="close-mobile-menu" aria-label="Κλείσιμο μενού" class="p-2 text-white/70 hover:text-white">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
             </button>
         </div>
         <nav class="flex flex-col gap-5 py-8 font-sans text-xs tracking-[0.22em] uppercase text-silver">
-            <a href="#top" onclick="closeMobileMenu()" class="text-white">HOME</a>
-            <div class="flex flex-col gap-3">
-                <a href="#gallery" onclick="closeMobileMenu()" class="text-white">GALLERY</a>
-                <div class="pl-4 flex flex-col gap-2.5 border-l border-borderdark text-[11px]">
-                    <button onclick="navigateToCategory('City Life'); closeMobileMenu();" class="text-left hover:text-white">CITY LIFE</button>
-                    <button onclick="navigateToCategory('Landscape'); closeMobileMenu();" class="text-left hover:text-white">LANDSCAPE</button>
-                    <button onclick="navigateToCategory('Architectural'); closeMobileMenu();" class="text-left hover:text-white">ARCHITECTURAL</button>
-                    <button onclick="navigateToCategory('Aerial Photography'); closeMobileMenu();" class="text-left hover:text-white">AERIAL PHOTOGRAPHY</button>
-                    <button onclick="navigateToCategory('Mobilography'); closeMobileMenu();" class="text-left hover:text-white">MOBILOGRAPHY</button>
+            <a href="#home" onclick="closeMobileMenu()" class="text-white py-1">HOME</a>
+            <div>
+                <button id="mobile-gallery-toggle" class="w-full flex items-center justify-between text-white py-1">
+                    <span>GALLERY</span>
+                    <svg id="mobile-gallery-chevron" class="w-4 h-4 transition-transform duration-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                    </svg>
+                </button>
+                <div id="mobile-gallery-submenu" class="hidden pl-4 mt-3 flex flex-col gap-3 border-l border-borderdark text-[11px]">
+                    <a href="#gallery" onclick="closeMobileMenu()" class="hover:text-white py-0.5">ΟΛΕΣ ΟΙ ΦΩΤΟΓΡΑΦΙΕΣ</a>
+                    <a href="#city-life" onclick="closeMobileMenu()" class="hover:text-white py-0.5">CITY LIFE</a>
+                    <a href="#landscape" onclick="closeMobileMenu()" class="hover:text-white py-0.5">LANDSCAPE</a>
+                    <a href="#architectural" onclick="closeMobileMenu()" class="hover:text-white py-0.5">ARCHITECTURAL</a>
+                    <a href="#aerial" onclick="closeMobileMenu()" class="hover:text-white py-0.5">AERIAL PHOTOGRAPHY</a>
+                    <a href="#mobilography" onclick="closeMobileMenu()" class="hover:text-white py-0.5">MOBILOGRAPHY</a>
                 </div>
             </div>
-            <a href="#stories" onclick="closeMobileMenu()" class="hover:text-white">SHORT PHOTO STORIES</a>
-            <a href="#films" onclick="closeMobileMenu()" class="hover:text-white">SHORT FILMS</a>
-            <a href="#mentor" onclick="closeMobileMenu()" class="hover:text-white">THE MENTOR PROJECT</a>
-            <a href="#about" onclick="closeMobileMenu()" class="hover:text-white">ABOUT ME</a>
-            <a href="#achievements" onclick="closeMobileMenu()" class="hover:text-white">ACHIEVEMENTS</a>
-            <a href="#contact" onclick="closeMobileMenu()" class="hover:text-white">CONTACT</a>
+            <a href="#stories" onclick="closeMobileMenu()" class="hover:text-white py-1">SHORT PHOTO STORIES</a>
+            <a href="#films" onclick="closeMobileMenu()" class="hover:text-white py-1">SHORT FILMS</a>
+            <a href="#mentor" onclick="closeMobileMenu()" class="hover:text-white py-1">THE MENTOR PROJECT</a>
+            <a href="#about" onclick="closeMobileMenu()" class="hover:text-white py-1">ABOUT ME</a>
+            <a href="#achievements" onclick="closeMobileMenu()" class="hover:text-white py-1">ACHIEVEMENTS</a>
+            <a href="#contact" onclick="closeMobileMenu()" class="hover:text-white py-1">CONTACT</a>
         </nav>
     </div>
 
     <!-- =====================================================================
-         3. FULL-WIDTH CINEMATIC CATEGORY SLIDER (~82vh)
+         3. MAIN VIEW CONTAINER (Εδώ φορτώνει κάθε ξεχωριστή σελίδα)
     ====================================================================== -->
-    <section id="category-slider" class="relative w-full h-[78vh] sm:h-[82vh] bg-pureblack overflow-hidden select-none">
-        <!-- Τα slides δημιουργούνται δυναμικά από το JavaScript (SLIDER_ITEMS) -->
-        <div id="slider-container" class="relative w-full h-full"></div>
-
-        <!-- Αριστερό Βέλος -->
-        <button id="slider-prev" aria-label="Previous Slide" class="absolute left-4 sm:left-8 top-1/2 -translate-y-1/2 z-20 p-3 text-white/60 hover:text-white transition-all hover:-translate-x-1">
-            <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-            </svg>
-        </button>
-
-        <!-- Δεξί Βέλος -->
-        <button id="slider-next" aria-label="Next Slide" class="absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 z-20 p-3 text-white/60 hover:text-white transition-all hover:translate-x-1">
-            <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-            </svg>
-        </button>
-
-        <!-- Κουκκίδες πλοήγησης (Slide Dots) -->
-        <div id="slider-dots" class="absolute bottom-7 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3"></div>
-    </section>
+    <main id="app-view" class="flex-1 w-full bg-pureblack"></main>
 
     <!-- =====================================================================
-         4. INTERACTIVE PORTFOLIO GALLERY SECTION
+         4. MINIMAL FOOTER
     ====================================================================== -->
-    <section id="gallery" class="py-24 bg-pureblack border-t border-borderdark">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-12 reveal">
-                <p class="font-sans text-[11px] tracking-[0.3em] uppercase text-silver mb-3">SELECTED WORKS</p>
-                <h2 class="font-serif text-3xl sm:text-4xl font-normal tracking-wide text-white">Gallery</h2>
-            </div>
-
-            <!-- Μπάρα Φίλτρων Κατηγοριών -->
-            <div id="gallery-filters" class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-12 reveal">
-                <!-- Δημιουργούνται από το JS -->
-            </div>
-
-            <!-- Πλέγμα Φωτογραφιών (3 στήλες σε desktop) -->
-            <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                <!-- Δημιουργούνται από το JS (GALLERY_PHOTOS) -->
-            </div>
-        </div>
-    </section>
-
-    <!-- =====================================================================
-         5. SHORT PHOTO STORIES
-    ====================================================================== -->
-    <section id="stories" class="py-24 bg-charcoal border-t border-borderdark">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-14 reveal">
-                <p class="font-sans text-[11px] tracking-[0.3em] uppercase text-silver mb-3">EDITORIAL</p>
-                <h2 class="font-serif text-3xl sm:text-4xl font-normal text-white">Short Photo Stories</h2>
-            </div>
-
-            <div id="stories-grid" class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <!-- Δημιουργούνται από το JS (PHOTO_STORIES) -->
-            </div>
-        </div>
-    </section>
-
-    <!-- =====================================================================
-         6. SHORT FILMS
-    ====================================================================== -->
-    <section id="films" class="py-24 bg-pureblack border-t border-borderdark">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-14 reveal">
-                <p class="font-sans text-[11px] tracking-[0.3em] uppercase text-silver mb-3">MOTION &amp; SOUND</p>
-                <h2 class="font-serif text-3xl sm:text-4xl font-normal text-white">Short Films</h2>
-            </div>
-
-            <div id="films-grid" class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <!-- Δημιουργούνται από το JS (SHORT_FILMS) -->
-            </div>
-        </div>
-    </section>
-
-    <!-- =====================================================================
-         7. THE MENTOR PROJECT
-    ====================================================================== -->
-    <section id="mentor" class="py-24 bg-charcoal border-t border-borderdark">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-10 items-center">
-                <div class="md:col-span-5">
-                    <div class="overflow-hidden rounded-lg border border-borderdark">
-                        <img 
-                            src="https://images.unsplash.com/photo-1452587925148-ce544e77e70d?auto=format&fit=crop&w=900&q=80" 
-                            alt="The Mentor Project"
-                            onerror="this.src='https://placehold.co/800x600/121212/666666?text=The+Mentor+Project'"
-                            class="w-full h-72 object-cover grayscale hover:grayscale-0 transition-all duration-700"
-                        >
-                    </div>
-                </div>
-                <div class="md:col-span-7">
-                    <p class="font-sans text-[11px] tracking-[0.3em] uppercase text-silver mb-3">COLLABORATION &amp; VISION</p>
-                    <h2 class="font-serif text-3xl font-normal text-white mb-5">The Mentor Project</h2>
-                    <p class="text-silver text-sm leading-relaxed mb-4">
-                        Το «The Mentor Project» είναι μια δημιουργική πρωτοβουλία αφιερωμένη στην ανταλλαγή γνώσεων, την αισθητική αναζήτηση και την εξέλιξη της φωτογραφικής ματιάς. Μέσα από θεματικές ενότητες, κριτική φωτογραφίας και κοινές εξορμήσεις, εξερευνούμε πώς το φως και η σύνθεση μετατρέπουν μια απλή λήψη σε αφήγηση.
-                    </p>
-                    <p class="text-silver/80 text-sm leading-relaxed">
-                        Εδώ μπορείτε να προσθέσετε αναλυτικές πληροφορίες, σύνδεσμο προς το project ή φωτογραφικό υλικό από τις δράσεις σας.
-                    </p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- =====================================================================
-         8. ABOUT ME & ACHIEVEMENTS
-    ====================================================================== -->
-    <section id="about" class="py-24 bg-pureblack border-t border-borderdark">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16">
-                <!-- About Me -->
-                <div class="reveal">
-                    <p class="font-sans text-[11px] tracking-[0.3em] uppercase text-silver mb-3">BEHIND THE LENS</p>
-                    <h2 class="font-serif text-3xl font-normal text-white mb-6">About Me</h2>
-                    <p class="text-silver text-sm leading-relaxed mb-4">
-                        Καλώς ήρθατε στο <strong class="text-white font-medium">PHOTORIOUS</strong>. Η φωτογραφία για μένα είναι ο τρόπος να παρατηρώ τον κόσμο με ησυχία — να σταματώ τον χρόνο ανάμεσα στις σκιές της πόλης, τη γεωμετρία της αρχιτεκτονικής και την ηρεμία του τοπίου.
-                    </p>
-                    <p class="text-silver/80 text-sm leading-relaxed">
-                        Είτε με επαγγελματικό εξοπλισμό, είτε με drone από ψηλά, είτε αυθόρμητα με ένα κινητό τηλέφωνο (mobilography), στόχος κάθε κάδρου είναι η ατμόσφαιρα και η αυθεντικότητα της στιγμής.
-                    </p>
-                </div>
-
-                <!-- Achievements -->
-                <div id="achievements" class="reveal">
-                    <p class="font-sans text-[11px] tracking-[0.3em] uppercase text-silver mb-3">RECOGNITION</p>
-                    <h2 class="font-serif text-3xl font-normal text-white mb-6">Achievements</h2>
-                    <ul class="space-y-4 border-l border-borderdark pl-6">
-                        <li>
-                            <span class="font-sans text-[11px] tracking-[0.2em] text-silver block">2025</span>
-                            <h3 class="text-white text-sm font-medium">Διάκριση σε Διεθνή Διαγωνισμό Ασπρόμαυρης Φωτογραφίας</h3>
-                            <p class="text-silver/70 text-xs mt-1">Κατηγορία Street &amp; Architectural Photography.</p>
-                        </li>
-                        <li>
-                            <span class="font-sans text-[11px] tracking-[0.2em] text-silver block">2024</span>
-                            <h3 class="text-white text-sm font-medium">Συμμετοχή σε Ομαδική Έκθεση Φωτογραφίας</h3>
-                            <p class="text-silver/70 text-xs mt-1">Παρουσίαση της σειράς «City Life».</p>
-                        </li>
-                        <li>
-                            <span class="font-sans text-[11px] tracking-[0.2em] text-silver block">2023</span>
-                            <h3 class="text-white text-sm font-medium">Δημοσίευση Φωτογραφικού Αφιερώματος</h3>
-                            <p class="text-silver/70 text-xs mt-1">Επιλεγμένες λήψεις Aerial &amp; Landscape Photography.</p>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- =====================================================================
-         9. CONTACT SECTION
-    ====================================================================== -->
-    <section id="contact" class="py-24 bg-charcoal border-t border-borderdark">
-        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
-            <div class="text-center mb-12">
-                <p class="font-sans text-[11px] tracking-[0.3em] uppercase text-silver mb-3">GET IN TOUCH</p>
-                <h2 class="font-serif text-3xl sm:text-4xl font-normal text-white mb-4">Contact</h2>
-                <p class="text-silver text-sm">
-                    Για συνεργασίες, εκτυπώσεις ή οποιαδήποτε ερώτηση, στείλτε μήνυμα παρακάτω ή απευθείας στο 
-                    <a href="mailto:info@photorious.gr" class="text-white underline underline-offset-4 hover:text-silver transition-colors">info@photorious.gr</a>.
-                </p>
-            </div>
-
-            <!-- Φόρμα Επικοινωνίας (έτοιμη να συνδεθεί με Formspree ή Web3Forms) -->
-            <form id="contact-form" class="space-y-5 bg-surface p-6 sm:p-8 rounded-lg border border-borderdark">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <div>
-                        <label for="name" class="block font-sans text-[10px] tracking-[0.2em] uppercase text-silver mb-2">Όνομα</label>
-                        <input type="text" id="name" required placeholder="Το όνομά σας" class="w-full bg-pureblack border border-borderdark rounded-md px-4 py-3 text-sm text-white placeholder-silver/40 focus:outline-none focus:border-white/50 transition-colors">
-                    </div>
-                    <div>
-                        <label for="email" class="block font-sans text-[10px] tracking-[0.2em] uppercase text-silver mb-2">Email</label>
-                        <input type="email" id="email" required placeholder="email@example.com" class="w-full bg-pureblack border border-borderdark rounded-md px-4 py-3 text-sm text-white placeholder-silver/40 focus:outline-none focus:border-white/50 transition-colors">
-                    </div>
-                </div>
-                <div>
-                    <label for="message" class="block font-sans text-[10px] tracking-[0.2em] uppercase text-silver mb-2">Μήνυμα</label>
-                    <textarea id="message" rows="4" required placeholder="Γράψτε το μήνυμά σας..." class="w-full bg-pureblack border border-borderdark rounded-md px-4 py-3 text-sm text-white placeholder-silver/40 focus:outline-none focus:border-white/50 transition-colors resize-none"></textarea>
-                </div>
-                <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
-                    <p id="form-status" class="text-xs text-silver hidden"></p>
-                    <button type="submit" class="w-full sm:w-auto px-8 py-3 rounded-full border border-white/40 bg-white/5 hover:bg-white hover:text-black font-sans text-[11px] tracking-[0.25em] uppercase transition-all duration-300">
-                        ΑΠΟΣΤΟΛΗ
-                    </button>
-                </div>
-            </form>
-        </div>
-    </section>
-
-    <!-- =====================================================================
-         10. FOOTER
-    ====================================================================== -->
-    <footer class="py-10 bg-pureblack border-t border-borderdark text-center">
-        <p class="font-sans text-[11px] tracking-[0.3em] uppercase text-white/80 mb-2">PHOTORIOUS</p>
-        <p class="text-xs text-silver/60">&copy; <span id="year"></span> photorious.gr — All Rights Reserved.</p>
+    <footer class="py-10 bg-pureblack border-t border-borderdark text-center mt-auto">
+        <p class="font-sans text-[11px] tracking-[0.38em] uppercase text-white/80 mb-2">PHOTORIOUS</p>
+        <p class="text-xs text-silver/60">&copy; <span id="year"></span> George Panagopoulos Photography — photorious.gr</p>
     </footer>
 
     <!-- =====================================================================
-         MODALS: LIGHTBOX, SEARCH, STORY READER, VIDEO PLAYER & BACK TO TOP
+         MODALS: LIGHTBOX, SEARCH, STORY READER & FILM PLAYER
     ====================================================================== -->
 
-    <!-- Lightbox Modal -->
-    <div id="lightbox" class="fixed inset-0 z-50 bg-pureblack/95 backdrop-blur-md hidden flex-col items-center justify-center p-4">
-        <button id="lightbox-close" aria-label="Close Lightbox" class="absolute top-5 right-5 p-2 text-white/70 hover:text-white transition-colors z-10">
+    <!-- Full-Screen Lightbox -->
+    <div id="lightbox" class="fixed inset-0 z-50 bg-pureblack/95 backdrop-blur-md hidden flex-col items-center justify-center p-4 touch-pan-y">
+        <button id="lightbox-close" aria-label="Κλείσιμο" class="absolute top-5 right-5 p-3 text-white/70 hover:text-white transition-colors z-10">
             <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
-
-        <button id="lightbox-prev" aria-label="Previous Photo" class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 p-3 text-white/60 hover:text-white transition-colors z-10">
+        <button id="lightbox-prev" aria-label="Προηγούμενη φωτογραφία" class="absolute left-2 sm:left-6 top-1/2 -translate-y-1/2 p-3 text-white/60 hover:text-white transition-colors z-10">
             <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
         </button>
 
-        <div class="max-w-5xl w-full flex flex-col items-center">
-            <img id="lightbox-img" src="" alt="" class="max-h-[76vh] max-w-full object-contain rounded-sm shadow-2xl">
+        <div class="max-w-5xl w-full flex flex-col items-center px-8 sm:px-14">
+            <img id="lightbox-img" src="" alt="" class="max-h-[72vh] max-w-full object-contain rounded-sm shadow-2xl select-none">
             <div class="mt-5 text-center">
-                <h3 id="lightbox-title" class="font-serif text-xl text-white"></h3>
-                <p id="lightbox-meta" class="font-sans text-[11px] tracking-[0.2em] uppercase text-silver mt-1.5"></p>
-                <p id="lightbox-counter" class="text-[11px] text-silver/60 mt-1"></p>
+                <h3 id="lightbox-title" class="font-serif text-xl sm:text-2xl text-white"></h3>
+                <p id="lightbox-category" class="font-sans text-[10px] tracking-[0.25em] uppercase text-silver mt-1"></p>
+                <div id="lightbox-exif" class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-silver/80 mt-2.5 font-sans"></div>
+                <p id="lightbox-counter" class="text-[11px] text-silver/50 mt-2"></p>
             </div>
         </div>
 
-        <button id="lightbox-next" aria-label="Next Photo" class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 p-3 text-white/60 hover:text-white transition-colors z-10">
+        <button id="lightbox-next" aria-label="Επόμενη φωτογραφία" class="absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 p-3 text-white/60 hover:text-white transition-colors z-10">
             <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
         </button>
     </div>
 
-    <!-- Search Modal -->
+    <!-- Search Overlay Modal -->
     <div id="search-modal" class="fixed inset-0 z-50 bg-pureblack/95 backdrop-blur-lg hidden flex-col items-center pt-24 px-4">
-        <button id="close-search-btn" aria-label="Close Search" class="absolute top-6 right-6 p-2 text-white/70 hover:text-white">
+        <button id="close-search-btn" aria-label="Κλείσιμο αναζήτησης" class="absolute top-6 right-6 p-2 text-white/70 hover:text-white">
             <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
         <div class="w-full max-w-2xl">
@@ -485,224 +374,394 @@
 
     <!-- Story Reader Modal -->
     <div id="story-modal" class="fixed inset-0 z-50 bg-pureblack/95 backdrop-blur-md hidden items-center justify-center p-4">
-        <div class="bg-surface border border-borderdark rounded-lg max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 sm:p-8 relative">
-            <button id="close-story-modal" class="absolute top-4 right-4 p-2 text-silver hover:text-white">
+        <div class="bg-surface border border-borderdark rounded-lg max-w-3xl w-full max-h-[88vh] overflow-y-auto p-6 sm:p-10 relative">
+            <button id="close-story-modal" aria-label="Κλείσιμο άρθρου" class="absolute top-4 right-4 p-2 text-silver hover:text-white">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
-            <img id="story-modal-img" src="" alt="" class="w-full h-64 object-cover rounded-md mb-6">
+            <img id="story-modal-img" src="" alt="" class="w-full h-64 sm:h-80 object-cover rounded-md mb-6">
             <p id="story-modal-date" class="font-sans text-[10px] tracking-[0.25em] uppercase text-silver mb-2"></p>
-            <h3 id="story-modal-title" class="font-serif text-2xl sm:text-3xl text-white mb-4"></h3>
-            <div id="story-modal-body" class="text-silver text-sm leading-relaxed space-y-4"></div>
+            <h3 id="story-modal-title" class="font-serif text-2xl sm:text-3xl text-white mb-5"></h3>
+            <div id="story-modal-body" class="text-silver text-sm leading-relaxed space-y-4 mb-8"></div>
+            <div id="story-modal-series" class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-borderdark"></div>
         </div>
     </div>
 
-    <!-- Video Preview Modal -->
+    <!-- Video Player Modal -->
     <div id="film-modal" class="fixed inset-0 z-50 bg-pureblack/95 backdrop-blur-md hidden items-center justify-center p-4">
         <div class="bg-surface border border-borderdark rounded-lg max-w-4xl w-full p-4 sm:p-6 relative">
             <div class="flex items-center justify-between mb-4">
                 <h3 id="film-modal-title" class="font-serif text-xl text-white"></h3>
-                <button id="close-film-modal" class="p-1 text-silver hover:text-white">
+                <button id="close-film-modal" aria-label="Κλείσιμο βίντεο" class="p-1 text-silver hover:text-white">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
-            <div id="film-modal-embed" class="aspect-video w-full bg-pureblack rounded-md overflow-hidden flex items-center justify-center border border-borderdark">
-                <!-- Εδώ φορτώνει το YouTube/Vimeo embed -->
-            </div>
+            <div id="film-modal-embed" class="aspect-video w-full bg-pureblack rounded-md overflow-hidden flex items-center justify-center border border-borderdark"></div>
         </div>
     </div>
 
     <!-- Floating Back-to-Top Button -->
-    <button id="back-to-top" aria-label="Back to Top" class="fixed bottom-6 right-6 z-30 w-10 h-10 rounded-md bg-surface/90 border border-white/20 text-white/80 hover:text-white hover:border-white flex items-center justify-center opacity-0 pointer-events-none transition-all duration-300 shadow-lg">
+    <button id="back-to-top" aria-label="Επιστροφή στην κορυφή" class="fixed bottom-6 right-6 z-30 w-10 h-10 rounded-md bg-surface/90 border border-white/20 text-white/80 hover:text-white hover:border-white flex items-center justify-center opacity-0 pointer-events-none transition-all duration-300 shadow-lg">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5"/></svg>
     </button>
 
     <!-- =====================================================================
-         JAVASCRIPT: ΔΕΔΟΜΕΝΑ & ΛΕΙΤΟΥΡΓΙΚΟΤΗΤΑ
-         Εδώ αντικαθιστάτε εύκολα τις εικόνες Unsplash με τις δικές σας (π.χ. images/city1.jpg)
+         JAVASCRIPT: ΔΕΔΟΜΕΝΑ, CLIENT-SIDE HASH ROUTER & ΛΕΙΤΟΥΡΓΙΕΣ
     ====================================================================== -->
     <script>
-        /* -------------------------------------------------------------------
-           1. ΔΕΔΟΜΕΝΑ SLIDER (5 Κατηγορίες)
-        ------------------------------------------------------------------- */
+        /* ===================================================================
+           ΟΔΗΓΙΕΣ ΓΙΑ ΤΙΣ ΔΙΚΕΣ ΣΑΣ ΦΩΤΟΓΡΑΦΙΕΣ ΣΤΟ GITHUB:
+           1. Δημιουργήστε έναν φάκελο "images" μέσα στο repository σας.
+           2. Ανεβάστε εκεί τις φωτογραφίες σας (αγγλικά πεζά, χωρίς κενά, π.χ. city-01.jpg).
+           3. Αντικαταστήστε παρακάτω τα URL του Unsplash ("https://images.unsplash.com/...")
+              με τη διαδρομή του δικού σας αρχείου, π.χ.: "images/city-01.jpg".
+        =================================================================== */
+
+        // 1. ΑΡΧΙΚΗ ΦΩΤΟΓΡΑΦΙΑ HERO (#home)
+        const HERO_IMAGE = "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=2000&q=85";
+
+        // 2. ΠΛΗΡΟΦΟΡΙΕΣ ΚΑΤΗΓΟΡΙΩΝ & SLIDER (#home & σελίδες κατηγοριών)
         const SLIDER_ITEMS = [
             {
+                route: "city-life",
                 title: "City Life",
                 category: "City Life",
                 excerpt: "Το αστικό περιβάλλον αποτελεί έναν ανεξάντλητο καμβά. Το «City Life» εστιάζει στην ανθρώπινη δραστηριότητα —ή την ηχηρή απουσία της— μέσα στον ρυθμό της πόλης.",
                 image: "https://images.unsplash.com/photo-1517732306149-e8f829eb588a?auto=format&fit=crop&w=1920&q=85"
             },
             {
+                route: "landscape",
+                title: "Landscape",
+                category: "Landscape",
+                excerpt: "Ηρεμία, φυσικό φως και η κλίμακα της φύσης μέσα από ατμοσφαιρικές λήψεις τοπίου.",
+                image: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1920&q=85"
+            },
+            {
+                route: "architectural",
                 title: "Architectural",
                 category: "Architectural",
                 excerpt: "Η αρχιτεκτονική φωτογραφία δεν αφορά μόνο τα κτίρια ή τη δομή τους, αλλά τον ίδιο τον σχεδιασμό, τις γραμμές και το παιχνίδι με το φως.",
                 image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1920&q=85"
             },
             {
-                title: "Mobilography",
-                category: "Mobilography",
-                excerpt: "Η καλύτερη κάμερα είναι αυτή που έχεις πάντα μαζί σου. Αυθόρμητες στιγμές δρόμου αποτυπωμένες αποκλειστικά με κινητό.",
-                image: "https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1920&q=85"
-            },
-            {
-                title: "Landscape",
-                category: "Landscape",
-                excerpt: "Ηρεμία, φως και η κλίμακα της φύσης μέσα από ατμοσφαιρικές λήψεις τοπίου.",
-                image: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1920&q=85"
-            },
-            {
+                route: "aerial",
                 title: "Aerial Photography",
                 category: "Aerial Photography",
                 excerpt: "Μια διαφορετική οπτική του κόσμου από ψηλά, αναδεικνύοντας γεωμετρίες που δεν φαίνονται από το έδαφος.",
                 image: "https://images.unsplash.com/photo-1506929562872-bb421503ef21?auto=format&fit=crop&w=1920&q=85"
+            },
+            {
+                route: "mobilography",
+                title: "Mobilography",
+                category: "Mobilography",
+                excerpt: "Η καλύτερη κάμερα είναι αυτή που έχεις πάντα μαζί σου. Αυθόρμητες στιγμές δρόμου αποτυπωμένες αποκλειστικά με κινητό.",
+                image: "https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1920&q=85"
             }
         ];
 
-        /* -------------------------------------------------------------------
-           2. ΔΕΔΟΜΕΝΑ GALLERY (Προσθέστε όσες φωτογραφίες θέλετε)
-        ------------------------------------------------------------------- */
+        // 3. ΦΩΤΟΓΡΑΦΙΕΣ GALLERY (με αναλυτικά EXIF για το Lightbox)
         const GALLERY_PHOTOS = [
             {
                 title: "Shadows in the Alley",
                 category: "City Life",
+                route: "city-life",
                 image: "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=1200&q=80",
-                exif: "35mm · f/2.8 · 1/500s · ISO 200"
-            },
-            {
-                title: "Monolith Geometry",
-                category: "Architectural",
-                image: "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80",
-                exif: "24mm · f/8.0 · 1/250s · ISO 100"
-            },
-            {
-                title: "Neon Rain",
-                category: "Mobilography",
-                image: "https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=1200&q=80",
-                exif: "26mm · f/1.8 · 1/60s · ISO 640"
-            },
-            {
-                title: "Silent Horizon",
-                category: "Landscape",
-                image: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1200&q=80",
-                exif: "50mm · f/11 · 1/30s · ISO 100"
-            },
-            {
-                title: "Coastline Symmetry",
-                category: "Aerial Photography",
-                image: "https://images.unsplash.com/photo-1473116763249-2faaef81ccda?auto=format&fit=crop&w=1200&q=80",
-                exif: "24mm · f/2.8 · 1/1000s · ISO 100"
+                camera: "Sony A7 IV", lens: "35mm f/1.8", aperture: "f/2.8", shutter: "1/500s", iso: "ISO 200"
             },
             {
                 title: "Evening Commute",
                 category: "City Life",
+                route: "city-life",
                 image: "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1200&q=80",
-                exif: "50mm · f/2.0 · 1/125s · ISO 800"
+                camera: "Fujifilm X-T5", lens: "50mm f/2", aperture: "f/2.0", shutter: "1/125s", iso: "ISO 800"
+            },
+            {
+                title: "Monolith Geometry",
+                category: "Architectural",
+                route: "architectural",
+                image: "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80",
+                camera: "Sony A7 IV", lens: "24mm f/1.4 GM", aperture: "f/8.0", shutter: "1/250s", iso: "ISO 100"
             },
             {
                 title: "Concrete & Light",
                 category: "Architectural",
+                route: "architectural",
                 image: "https://images.unsplash.com/photo-1487958449943-2429e8be8625?auto=format&fit=crop&w=1200&q=80",
-                exif: "16mm · f/7.1 · 1/400s · ISO 100"
+                camera: "Sony A7 IV", lens: "16-35mm f/2.8", aperture: "f/7.1", shutter: "1/400s", iso: "ISO 100"
+            },
+            {
+                title: "Silent Horizon",
+                category: "Landscape",
+                route: "landscape",
+                image: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1200&q=80",
+                camera: "Sony A7 IV", lens: "24-70mm f/2.8", aperture: "f/11", shutter: "1/30s", iso: "ISO 100"
             },
             {
                 title: "Misty Peaks",
                 category: "Landscape",
+                route: "landscape",
                 image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80",
-                exif: "70mm · f/8.0 · 1/200s · ISO 100"
+                camera: "Sony A7 IV", lens: "70-200mm f/2.8", aperture: "f/8.0", shutter: "1/200s", iso: "ISO 100"
+            },
+            {
+                title: "Coastline Symmetry",
+                category: "Aerial Photography",
+                route: "aerial",
+                image: "https://images.unsplash.com/photo-1473116763249-2faaef81ccda?auto=format&fit=crop&w=1200&q=80",
+                camera: "DJI Mavic 3", lens: "24mm Hasselblad", aperture: "f/2.8", shutter: "1/1000s", iso: "ISO 100"
+            },
+            {
+                title: "Neon Rain",
+                category: "Mobilography",
+                route: "mobilography",
+                image: "https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=1200&q=80",
+                camera: "iPhone 15 Pro", lens: "24mm Main", aperture: "f/1.78", shutter: "1/60s", iso: "ISO 640"
             },
             {
                 title: "After Midnight",
                 category: "Mobilography",
+                route: "mobilography",
                 image: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=1200&q=80",
-                exif: "26mm · f/1.6 · 1/30s · ISO 1250"
+                camera: "iPhone 15 Pro", lens: "24mm Main", aperture: "f/1.78", shutter: "1/30s", iso: "ISO 1250"
             }
         ];
 
-        /* -------------------------------------------------------------------
-           3. ΔΕΔΟΜΕΝΑ SHORT PHOTO STORIES
-        ------------------------------------------------------------------- */
-        const PHOTO_STORIES = [
+        // 4. SHORT PHOTO STORIES (#stories)
+        const STORIES = [
             {
-                title: "Η Σιωπή της Πόλης τα Ξημερώματα",
+                title: "Σκιές της Πόλης",
                 date: "14 Οκτωβρίου 2025",
                 excerpt: "Πριν ξυπνήσει η κίνηση, οι δρόμοι αποκαλύπτουν μια διαφορετική γεωμετρία φωτός και σκιών.",
                 image: "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=900&q=80",
                 content: [
                     "Υπάρχει μια σύντομη ώρα λίγο πριν την ανατολή όπου η πόλη μοιάζει να ανήκει μόνο στους παρατηρητές. Οι ήχοι είναι χαμηλοί, τα φώτα των δρόμων σβήνουν σταδιακά και το πρώτο ψυχρό φως αγγίζει τις προσόψεις των κτιρίων.",
-                    "Σε αυτή τη σειρά φωτογραφιών, στόχος ήταν να αποτυπωθεί η ησυχία μέσα σε χώρους που λίγες ώρες αργότερα θα γεμίσουν βήματα και φωνές. Η επιλογή του ασπρόμαυρου ενισχύει τις αντιθέσεις και αφαιρεί κάθε περιττό περισπασμό."
+                    "Σε αυτή τη σειρά φωτογραφιών, στόχος ήταν να αποτυπωθεί η ησυχία μέσα σε χώρους που λίγες ώρες αργότερα θα γεμίσουν βήματα και φωνές. Το ασπρόμαυρο ενισχύει τις αντιθέσεις και αφαιρεί κάθε περιττό περισπασμό."
+                ],
+                series: [
+                    "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1517732306149-e8f829eb588a?auto=format&fit=crop&w=800&q=80"
                 ]
             },
             {
-                title: "Γραμμές στον Ουρανό",
-                date: "28 Αυγούστου 2025",
-                excerpt: "Κοιτάζοντας ψηλά: πώς το σύγχρονο μπετόν και το γυαλί συνομιλούν με τα σύννεφα.",
-                image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=80",
+                title: "Χειμωνιάτικη Σιωπή",
+                date: "28 Ιανουαρίου 2025",
+                excerpt: "Ομίχλη, χαμηλά σύννεφα και η απόλυτη ηρεμία της ορεινής φύσης τους κρύους μήνες.",
+                image: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=900&q=80",
                 content: [
-                    "Στην αρχιτεκτονική φωτογραφία, η γωνία λήψης αλλάζει εντελώς την αίσθηση της κλίμακας. Ένα συνηθισμένο κτίριο γραφείων μετατρέπεται σε αφηρημένο γλυπτό όταν απομονωθεί απέναντι σε έναν δραματικό ουρανό.",
-                    "Χρησιμοποιώντας μεγάλους χρόνους έκθεσης, η κίνηση των νεφών δημιουργεί μια αίσθηση ροής που έρχεται σε απόλυτη αντίθεση με τη στιβαρότητα των γεωμετρικών γραμμών."
+                    "Το χειμωνιάτικο τοπίο δεν φωνάζει με έντονα χρώματα· ψιθυρίζει μέσα από υφές, ομίχλη και διακριτικές διαβαθμίσεις του γκρι.",
+                    "Κάθε λήψη απαιτούσε υπομονή, περιμένοντας το σύννεφο να ανοίξει για λίγα δευτερόλεπτα ώστε να φανεί η κορυφογραμμή."
+                ],
+                series: [
+                    "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=800&q=80"
                 ]
             },
             {
-                title: "Ανάμεσα σε Θάλασσα και Φως",
+                title: "Νυχτερινές Διαδρομές",
                 date: "10 Ιουνίου 2025",
-                excerpt: "Αεροφωτογραφίες κατά μήκος της ακτογραμμής την ώρα του ηλιοβασιλέματος.",
-                image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80",
+                excerpt: "Αυθόρμητες νυχτερινές λήψεις δρόμου με αντανακλάσεις νέον, βροχή και κινηματογραφική ατμόσφαιρα.",
+                image: "https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=900&q=80",
                 content: [
-                    "Από ψηλά, τα όρια ανάμεσα στη στεριά και το νερό γίνονται ζωγραφικές γραμμές. Οι μικρές βάρκες κατά μήκος του μόλου δημιουργούν έναν ρυθμό που δύσκολα αντιλαμβάνεται κανείς από το επίπεδο του εδάφους.",
-                    "Το χρυσό φως του δειλινού προσθέτει ζεστασιά στις αντανακλάσεις της θάλασσας, ολοκληρώνοντας μια σύνθεση ηρεμίας."
+                    "Όταν πέφτει η νύχτα, η πόλη μεταμορφώνεται σε κινηματογραφικό σκηνικό. Οι βρεγμένοι δρόμοι λειτουργούν σαν καθρέφτες για τα φώτα των καταστημάτων και των αυτοκινήτων.",
+                    "Με ελάχιστο εξοπλισμό και διακριτική παρουσία, η σειρά αυτή καταγράφει μικρές ιστορίες περαστικών στο φως της νύχτας."
+                ],
+                series: [
+                    "https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=800&q=80"
                 ]
             }
         ];
 
-        /* -------------------------------------------------------------------
-           4. ΔΕΔΟΜΕΝΑ SHORT FILMS (Έτοιμα για YouTube / Vimeo embed URLs)
-        ------------------------------------------------------------------- */
-        const SHORT_FILMS = [
+        // 5. SHORT FILMS (#films)
+        const FILMS = [
             {
                 title: "Nocturne — A Street Film",
                 duration: "02:45",
+                description: "Ένα νυχτερινό οδοιπορικό στους δρόμους της πόλης με φυσικούς ήχους και ατμοσφαιρικό φως.",
                 thumbnail: "https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1000&q=80",
-                // Αντικαταστήστε με το δικό σας YouTube embed link (π.χ. https://www.youtube.com/embed/VIDEO_ID)
-                embedUrl: ""
+                embedUrl: "" // Π.χ. "https://www.youtube.com/embed/VIDEO_ID"
             },
             {
                 title: "Above the Coast",
                 duration: "03:18",
+                description: "Εναέρια κινηματογράφηση κατά μήκος της ελληνικής ακτογραμμής την ώρα του ηλιοβασιλέματος.",
                 thumbnail: "https://images.unsplash.com/photo-1506929562872-bb421503ef21?auto=format&fit=crop&w=1000&q=80",
                 embedUrl: ""
             }
         ];
 
-        /* -------------------------------------------------------------------
-           ΛΟΓΙΚΗ SLIDER
-        ------------------------------------------------------------------- */
-        let currentSlide = 0;
-        let sliderInterval;
-        const sliderContainer = document.getElementById('slider-container');
-        const sliderDots = document.getElementById('slider-dots');
+        /* ===================================================================
+           ΑΡΧΙΚΟΠΟΙΗΣΗ PRELOADER & HERO
+        =================================================================== */
+        document.getElementById('hero-img').src = HERO_IMAGE;
+        document.getElementById('year').textContent = new Date().getFullYear();
 
-        function initSlider() {
+        function hidePreloader() {
+            const preloader = document.getElementById('preloader');
+            if (preloader && !preloader.classList.contains('fade-out')) {
+                setTimeout(() => preloader.classList.add('fade-out'), 800);
+            }
+        }
+        window.addEventListener('load', hidePreloader);
+        setTimeout(hidePreloader, 1600);
+
+        function scrollToHeader() {
+            document.getElementById('main-header').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Subtle Parallax στο Hero (τρέχει μόνο όταν το Hero είναι ορατό)
+        const heroParallax = document.getElementById('hero-parallax');
+        let ticking = false;
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                window.requestAnimationFrame(() => {
+                    const homeHero = document.getElementById('home-hero');
+                    if (!homeHero.classList.contains('hidden') && window.scrollY <= window.innerHeight) {
+                        heroParallax.style.transform = `translate3d(0, ${window.scrollY * 0.25}px, 0)`;
+                    }
+                    // Back-to-top visibility
+                    const btt = document.getElementById('back-to-top');
+                    if (window.scrollY > 400) {
+                        btt.classList.remove('opacity-0', 'pointer-events-none');
+                    } else {
+                        btt.classList.add('opacity-0', 'pointer-events-none');
+                    }
+                    ticking = false;
+                });
+                ticking = true;
+            }
+        }, { passive: true });
+
+        document.getElementById('back-to-top').addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        /* ===================================================================
+           CLIENT-SIDE HASH ROUTER (Κάθε σελίδα ξεχωριστή χωρίς ατελείωτο scroll)
+        =================================================================== */
+        let sliderInterval = null;
+        let currentSlide = 0;
+        let currentGalleryPhotos = [];
+        let currentLightboxIndex = 0;
+
+        const GALLERY_ROUTES = ['gallery', 'city-life', 'landscape', 'architectural', 'aerial', 'mobilography'];
+
+        function getCurrentRoute() {
+            const hash = window.location.hash.replace('#', '').trim().toLowerCase();
+            return hash || 'home';
+        }
+
+        function updateActiveNav(route) {
+            document.querySelectorAll('.nav-link').forEach(link => {
+                const linkRoute = link.getAttribute('data-route');
+                const isActive = (linkRoute === route) || (linkRoute === 'gallery' && GALLERY_ROUTES.includes(route));
+                link.classList.toggle('active', isActive);
+            });
+        }
+
+        function renderRoute() {
+            const route = getCurrentRoute();
+            const homeHero = document.getElementById('home-hero');
+            const appView = document.getElementById('app-view');
+
+            clearInterval(sliderInterval);
+
+            // Εμφάνιση του 100vh Hero ΜΟΝΟ στην αρχική σελίδα (#home)
+            if (route === 'home') {
+                homeHero.classList.remove('hidden');
+            } else {
+                homeHero.classList.add('hidden');
+            }
+
+            updateActiveNav(route);
+
+            // Εναλλαγή περιεχομένου ανάλογα με τη σελίδα
+            if (route === 'home') {
+                renderHomePage(appView);
+            } else if (GALLERY_ROUTES.includes(route)) {
+                renderGalleryPage(appView, route);
+            } else if (route === 'stories') {
+                renderStoriesPage(appView);
+            } else if (route === 'films') {
+                renderFilmsPage(appView);
+            } else if (route === 'mentor') {
+                renderMentorPage(appView);
+            } else if (route === 'about') {
+                renderAboutPage(appView);
+            } else if (route === 'achievements') {
+                renderAchievementsPage(appView);
+            } else if (route === 'contact') {
+                renderContactPage(appView);
+            } else {
+                renderHomePage(appView);
+            }
+
+            // Επιστροφή στην κορυφή σε κάθε αλλαγή σελίδας
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            initScrollReveal();
+        }
+
+        window.addEventListener('hashchange', renderRoute);
+
+        /* ===================================================================
+           1. HOME PAGE (#home) — Category Slider
+        =================================================================== */
+        function renderHomePage(container) {
+            container.innerHTML = `
+                <section id="category-slider" class="page-enter relative w-full h-[80vh] sm:h-[85vh] bg-pureblack overflow-hidden select-none touch-pan-y">
+                    <div id="slider-container" class="relative w-full h-full"></div>
+
+                    <button id="slider-prev" aria-label="Προηγούμενη κατηγορία" class="absolute left-3 sm:left-8 top-1/2 -translate-y-1/2 z-20 p-3 text-white/60 hover:text-white transition-all hover:-translate-x-1">
+                        <svg class="w-6 h-6 sm:w-8 sm:h-8" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" /></svg>
+                    </button>
+
+                    <button id="slider-next" aria-label="Επόμενη κατηγορία" class="absolute right-3 sm:right-8 top-1/2 -translate-y-1/2 z-20 p-3 text-white/60 hover:text-white transition-all hover:translate-x-1">
+                        <svg class="w-6 h-6 sm:w-8 sm:h-8" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
+                    </button>
+
+                    <div id="slider-dots" class="absolute bottom-7 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3"></div>
+                </section>
+            `;
+
+            const sliderContainer = document.getElementById('slider-container');
+            const sliderDots = document.getElementById('slider-dots');
+            currentSlide = 0;
+
             sliderContainer.innerHTML = SLIDER_ITEMS.map((item, idx) => `
-                <div class="slide absolute inset-0 transition-opacity duration-1000 ${idx === 0 ? 'opacity-100 z-10 slide-active' : 'opacity-0 z-0 pointer-events-none'}" data-index="${idx}">
-                    <img 
-                        src="${item.image}" 
-                        alt="${item.title}"
-                        onerror="this.src='https://placehold.co/1920x1080/111111/555555?text=${encodeURIComponent(item.title)}'"
-                        class="slide-bg w-full h-full object-cover"
-                    >
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/30"></div>
+                <div class="slide absolute inset-0 transition-opacity duration-1000 ease-in-out ${idx === 0 ? 'opacity-100 z-10 slide-active' : 'opacity-0 z-0 pointer-events-none'}">
+                    <img src="${item.image}" alt="${item.title}" onerror="this.src='https://placehold.co/1920x1080/111111/555555?text=${encodeURIComponent(item.title)}'" class="slide-bg w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/30"></div>
                     <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-6 max-w-2xl mx-auto">
                         <h2 class="font-serif text-4xl sm:text-5xl md:text-6xl font-normal text-white mb-4 drop-shadow-md">${item.title}</h2>
                         <p class="text-white/85 text-xs sm:text-sm leading-relaxed mb-8 font-light max-w-xl">${item.excerpt}</p>
-                        <button onclick="navigateToCategory('${item.category}')" class="px-7 py-2.5 rounded-full border border-white/40 bg-black/30 backdrop-blur-sm hover:bg-white hover:text-black font-sans text-[10px] tracking-[0.25em] uppercase text-white transition-all duration-300">
+                        <a href="#${item.route}" class="px-7 py-2.5 rounded-full border border-white/40 bg-black/30 backdrop-blur-sm hover:bg-white hover:text-black font-sans text-[10px] tracking-[0.25em] uppercase text-white transition-all duration-300">
                             CONTINUE READING
-                        </button>
+                        </a>
                     </div>
                 </div>
             `).join('');
 
             sliderDots.innerHTML = SLIDER_ITEMS.map((_, idx) => `
-                <button onclick="goToSlide(${idx})" aria-label="Slide ${idx + 1}" class="slider-dot w-2 h-2 rounded-full transition-all ${idx === 0 ? 'bg-white w-6' : 'bg-white/40 hover:bg-white/70'}"></button>
+                <button onclick="goToSlide(${idx})" aria-label="Slide ${idx + 1}" class="slider-dot h-2 rounded-full transition-all duration-300 ${idx === 0 ? 'bg-white w-6' : 'bg-white/40 w-2 hover:bg-white/70'}"></button>
             `).join('');
+
+            document.getElementById('slider-prev').addEventListener('click', () => { goToSlide(currentSlide - 1); startAutoSlide(); });
+            document.getElementById('slider-next').addEventListener('click', () => { goToSlide(currentSlide + 1); startAutoSlide(); });
+
+            const sliderEl = document.getElementById('category-slider');
+            sliderEl.addEventListener('mouseenter', () => clearInterval(sliderInterval));
+            sliderEl.addEventListener('mouseleave', startAutoSlide);
+
+            // Touch swipe για το slider στα κινητά
+            let sx = 0;
+            sliderEl.addEventListener('touchstart', (e) => { sx = e.changedTouches[0].screenX; }, { passive: true });
+            sliderEl.addEventListener('touchend', (e) => {
+                const diff = sx - e.changedTouches[0].screenX;
+                if (Math.abs(diff) > 45) {
+                    if (diff > 0) goToSlide(currentSlide + 1);
+                    else goToSlide(currentSlide - 1);
+                    startAutoSlide();
+                }
+            }, { passive: true });
 
             startAutoSlide();
         }
@@ -710,6 +769,7 @@
         function goToSlide(index) {
             const slides = document.querySelectorAll('.slide');
             const dots = document.querySelectorAll('.slider-dot');
+            if (!slides.length) return;
             currentSlide = (index + SLIDER_ITEMS.length) % SLIDER_ITEMS.length;
 
             slides.forEach((s, i) => {
@@ -723,7 +783,7 @@
             });
 
             dots.forEach((d, i) => {
-                d.className = `slider-dot h-2 rounded-full transition-all ${i === currentSlide ? 'bg-white w-6' : 'bg-white/40 w-2 hover:bg-white/70'}`;
+                d.className = `slider-dot h-2 rounded-full transition-all duration-300 ${i === currentSlide ? 'bg-white w-6' : 'bg-white/40 w-2 hover:bg-white/70'}`;
             });
         }
 
@@ -732,181 +792,434 @@
             sliderInterval = setInterval(() => goToSlide(currentSlide + 1), 6500);
         }
 
-        document.getElementById('slider-prev').addEventListener('click', () => { goToSlide(currentSlide - 1); startAutoSlide(); });
-        document.getElementById('slider-next').addEventListener('click', () => { goToSlide(currentSlide + 1); startAutoSlide(); });
-        document.getElementById('category-slider').addEventListener('mouseenter', () => clearInterval(sliderInterval));
-        document.getElementById('category-slider').addEventListener('mouseleave', startAutoSlide);
+        /* ===================================================================
+           2. GALLERY & CATEGORY PAGES (#gallery, #city-life, κ.λπ.)
+        =================================================================== */
+        function renderGalleryPage(container, route) {
+            const meta = SLIDER_ITEMS.find(item => item.route === route);
+            const title = meta ? meta.title : "Gallery";
+            const statement = meta
+                ? meta.excerpt
+                : "Επιλεγμένες φωτογραφικές λήψεις από όλες τις θεματικές ενότητες του PHOTORIOUS.";
 
-        /* -------------------------------------------------------------------
-           ΛΟΓΙΚΗ GALLERY & LIGHTBOX
-        ------------------------------------------------------------------- */
-        const CATEGORIES = ["All", "City Life", "Landscape", "Architectural", "Aerial Photography", "Mobilography"];
-        let activeCategory = "All";
-        let filteredPhotos = [...GALLERY_PHOTOS];
-        let currentLightboxIndex = 0;
+            currentGalleryPhotos = route === 'gallery'
+                ? [...GALLERY_PHOTOS]
+                : GALLERY_PHOTOS.filter(p => p.route === route);
 
-        function renderFilters() {
-            const container = document.getElementById('gallery-filters');
-            container.innerHTML = CATEGORIES.map(cat => `
-                <button onclick="filterGallery('${cat}')" class="px-4 py-2 rounded-full font-sans text-[10px] tracking-[0.2em] uppercase transition-all border ${activeCategory === cat ? 'bg-white text-black border-white' : 'bg-transparent text-silver border-borderdark hover:border-white/40 hover:text-white'}">
-                    ${cat}
-                </button>
-            `).join('');
-        }
+            const tabs = [
+                { route: 'gallery', label: 'ΟΛΕΣ' },
+                { route: 'city-life', label: 'CITY LIFE' },
+                { route: 'landscape', label: 'LANDSCAPE' },
+                { route: 'architectural', label: 'ARCHITECTURAL' },
+                { route: 'aerial', label: 'AERIAL' },
+                { route: 'mobilography', label: 'MOBILOGRAPHY' }
+            ];
 
-        function filterGallery(category) {
-            activeCategory = category;
-            filteredPhotos = category === "All" ? [...GALLERY_PHOTOS] : GALLERY_PHOTOS.filter(p => p.category === category);
-            renderFilters();
-            renderGallery();
-        }
-
-        function navigateToCategory(category) {
-            filterGallery(category);
-            document.getElementById('gallery').scrollIntoView({ behavior: 'smooth' });
-        }
-
-        function renderGallery() {
-            const grid = document.getElementById('gallery-grid');
-            grid.innerHTML = filteredPhotos.map((photo, idx) => `
-                <div onclick="openLightbox(${idx})" class="group relative aspect-[4/3] overflow-hidden rounded-md bg-surface border border-borderdark cursor-pointer">
-                    <img 
-                        src="${photo.image}" 
-                        alt="${photo.title}" 
-                        loading="lazy"
-                        onerror="this.src='https://placehold.co/800x600/121212/666666?text=${encodeURIComponent(photo.title)}'"
-                        class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    >
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-5">
-                        <span class="font-sans text-[10px] tracking-[0.2em] uppercase text-silver">${photo.category}</span>
-                        <h3 class="font-serif text-lg text-white mt-0.5">${photo.title}</h3>
+            container.innerHTML = `
+                <section class="page-enter py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center max-w-2xl mx-auto mb-12">
+                        <p class="font-sans text-[11px] tracking-[0.32em] uppercase text-silver mb-3">PORTFOLIO</p>
+                        <h1 class="font-serif text-4xl sm:text-5xl font-normal text-white mb-4">${title}</h1>
+                        <p class="text-silver text-sm leading-relaxed font-light">${statement}</p>
                     </div>
-                </div>
-            `).join('');
+
+                    <!-- Φίλτρα πλοήγησης κατηγοριών -->
+                    <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-14">
+                        ${tabs.map(t => `
+                            <a href="#${t.route}" class="px-4 py-2 rounded-full font-sans text-[10px] tracking-[0.2em] uppercase transition-all duration-300 border ${route === t.route ? 'bg-white text-black border-white font-medium' : 'bg-transparent text-silver border-borderdark hover:border-white/40 hover:text-white'}">
+                                ${t.label}
+                            </a>
+                        `).join('')}
+                    </div>
+
+                    <!-- Πλέγμα φωτογραφιών -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        ${currentGalleryPhotos.map((photo, idx) => `
+                            <div onclick="openLightbox(${idx})" class="reveal group relative aspect-[4/3] overflow-hidden rounded-md bg-surface border border-borderdark cursor-pointer">
+                                <img src="${photo.image}" alt="${photo.title}" loading="lazy" onerror="this.src='https://placehold.co/800x600/121212/666666?text=${encodeURIComponent(photo.title)}'" class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-5">
+                                    <span class="font-sans text-[10px] tracking-[0.22em] uppercase text-silver transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">${photo.category}</span>
+                                    <h3 class="font-serif text-lg text-white mt-0.5 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300 delay-75">${photo.title}</h3>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </section>
+            `;
         }
 
-        // Lightbox Controls
+        /* ===================================================================
+           3. SHORT PHOTO STORIES (#stories)
+        =================================================================== */
+        function renderStoriesPage(container) {
+            container.innerHTML = `
+                <section class="page-enter py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center max-w-2xl mx-auto mb-16">
+                        <p class="font-sans text-[11px] tracking-[0.32em] uppercase text-silver mb-3">EDITORIAL</p>
+                        <h1 class="font-serif text-4xl sm:text-5xl font-normal text-white mb-4">Short Photo Stories</h1>
+                        <p class="text-silver text-sm leading-relaxed font-light">Μικρές φωτογραφικές αφηγήσεις όπου οι εικόνες και οι λέξεις συνθέτουν μια ενιαία ιστορία.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        ${STORIES.map((story, idx) => `
+                            <article onclick="openStoryModal(${idx})" class="reveal group bg-surface border border-borderdark rounded-lg overflow-hidden cursor-pointer hover:border-white/30 transition-all">
+                                <div class="aspect-[16/10] overflow-hidden">
+                                    <img src="${story.image}" alt="${story.title}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                                </div>
+                                <div class="p-6">
+                                    <p class="font-sans text-[10px] tracking-[0.2em] uppercase text-silver mb-2">${story.date}</p>
+                                    <h2 class="font-serif text-2xl text-white mb-3 group-hover:text-white/90">${story.title}</h2>
+                                    <p class="text-silver text-xs leading-relaxed mb-5">${story.excerpt}</p>
+                                    <span class="font-sans text-[10px] tracking-[0.2em] uppercase text-white/80 group-hover:text-white">ΑΝΑΓΝΩΣΗ &rarr;</span>
+                                </div>
+                            </article>
+                        `).join('')}
+                    </div>
+                </section>
+            `;
+        }
+
+        /* ===================================================================
+           4. SHORT FILMS (#films)
+        =================================================================== */
+        function renderFilmsPage(container) {
+            container.innerHTML = `
+                <section class="page-enter py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center max-w-2xl mx-auto mb-16">
+                        <p class="font-sans text-[11px] tracking-[0.32em] uppercase text-silver mb-3">MOTION &amp; SOUND</p>
+                        <h1 class="font-serif text-4xl sm:text-5xl font-normal text-white mb-4">Short Films</h1>
+                        <p class="text-silver text-sm leading-relaxed font-light">Μικρού μήκους κινηματογραφικές ιστορίες από το δρόμο και από ψηλά.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        ${FILMS.map((film, idx) => `
+                            <div onclick="openFilmModal(${idx})" class="reveal group bg-surface border border-borderdark rounded-lg overflow-hidden cursor-pointer hover:border-white/30 transition-all">
+                                <div class="relative aspect-video overflow-hidden">
+                                    <img src="${film.thumbnail}" alt="${film.title}" loading="lazy" class="w-full h-full object-cover opacity-80 group-hover:scale-105 group-hover:opacity-60 transition-all duration-700">
+                                    <span class="absolute top-4 right-4 bg-black/70 backdrop-blur-sm px-2.5 py-1 rounded text-[10px] font-sans tracking-[0.2em] text-white">${film.duration}</span>
+                                    <div class="absolute inset-0 flex items-center justify-center">
+                                        <div class="w-14 h-14 rounded-full border border-white/60 bg-black/40 backdrop-blur-sm flex items-center justify-center group-hover:scale-110 group-hover:bg-white group-hover:text-black transition-all">
+                                            <svg class="w-5 h-5 ml-0.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="p-6">
+                                    <h2 class="font-serif text-2xl text-white mb-2">${film.title}</h2>
+                                    <p class="text-silver text-xs leading-relaxed">${film.description}</p>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </section>
+            `;
+        }
+
+        /* ===================================================================
+           5. THE MENTOR PROJECT (#mentor)
+        =================================================================== */
+        function renderMentorPage(container) {
+            container.innerHTML = `
+                <section class="page-enter py-16 sm:py-24 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center max-w-2xl mx-auto mb-16">
+                        <p class="font-sans text-[11px] tracking-[0.32em] uppercase text-silver mb-3">COLLABORATION &amp; VISION</p>
+                        <h1 class="font-serif text-4xl sm:text-5xl font-normal text-white mb-4">The Mentor Project</h1>
+                        <p class="text-silver text-sm leading-relaxed font-light">Εξέλιξη της φωτογραφικής ματιάς μέσα από καθοδήγηση, ανταλλαγή ιδεών και δημιουργικά workshops.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-10 items-center mb-16">
+                        <div class="md:col-span-5 reveal">
+                            <div class="overflow-hidden rounded-lg border border-borderdark">
+                                <img src="https://images.unsplash.com/photo-1452587925148-ce544e77e70d?auto=format&fit=crop&w=900&q=80" alt="The Mentor Project" class="w-full h-80 object-cover grayscale hover:grayscale-0 transition-all duration-700">
+                            </div>
+                        </div>
+                        <div class="md:col-span-7 reveal space-y-4 text-silver text-sm leading-relaxed">
+                            <h2 class="font-serif text-2xl text-white">Η Φιλοσοφία</h2>
+                            <p>Το «The Mentor Project» δημιουργήθηκε για φωτογράφους που θέλουν να περάσουν από την απλή τεχνική γνώση στην προσωπική καλλιτεχνική έκφραση. Εστιάζουμε στη σύνθεση, την ανάγνωση του φυσικού φωτός και τη δημιουργία συνεκτικών φωτογραφικών σειρών.</p>
+                            <p>Μέσα από ατομικές συναντήσεις (one-on-one) και ομαδικές εξορμήσεις, αναλύουμε το portfolio σας και χτίζουμε βήμα-βήμα τη δική σας οπτική ταυτότητα.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-14">
+                        <div class="reveal bg-surface border border-borderdark rounded-lg p-6">
+                            <p class="font-sans text-[10px] tracking-[0.25em] uppercase text-silver mb-2">01</p>
+                            <h3 class="font-serif text-xl text-white mb-2">Portfolio Review</h3>
+                            <p class="text-silver text-xs leading-relaxed">Αναλυτική αξιολόγηση των λήψεών σας, επιλογή σειρών και προτάσεις βελτίωσης στη σύνθεση και το editing.</p>
+                        </div>
+                        <div class="reveal bg-surface border border-borderdark rounded-lg p-6">
+                            <p class="font-sans text-[10px] tracking-[0.25em] uppercase text-silver mb-2">02</p>
+                            <h3 class="font-serif text-xl text-white mb-2">One-on-One Sessions</h3>
+                            <p class="text-silver text-xs leading-relaxed">Εξατομικευμένες συναντήσεις προσαρμοσμένες στο επίπεδο και το είδος φωτογραφίας που σας ενδιαφέρει.</p>
+                        </div>
+                        <div class="reveal bg-surface border border-borderdark rounded-lg p-6">
+                            <p class="font-sans text-[10px] tracking-[0.25em] uppercase text-silver mb-2">03</p>
+                            <h3 class="font-serif text-xl text-white mb-2">Photo Walks</h3>
+                            <p class="text-silver text-xs leading-relaxed">Πρακτική εξάσκηση στο πεδίο: φωτογραφία δρόμου, αρχιτεκτονική και διαχείριση φωτός σε πραγματικές συνθήκες.</p>
+                        </div>
+                    </div>
+
+                    <div class="text-center reveal">
+                        <a href="#contact" class="inline-block px-8 py-3 rounded-full border border-white/40 bg-white/5 hover:bg-white hover:text-black font-sans text-[11px] tracking-[0.25em] uppercase transition-all duration-300">
+                            ΕΠΙΚΟΙΝΩΝΗΣΤΕ ΓΙΑ ΣΥΜΜΕΤΟΧΗ
+                        </a>
+                    </div>
+                </section>
+            `;
+        }
+
+        /* ===================================================================
+           6. ABOUT ME (#about)
+        =================================================================== */
+        function renderAboutPage(container) {
+            container.innerHTML = `
+                <section class="page-enter py-16 sm:py-24 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-12 items-start">
+                        <div class="md:col-span-5 reveal">
+                            <div class="overflow-hidden rounded-lg border border-borderdark bg-surface">
+                                <img src="https://images.unsplash.com/photo-1554048612-b6a482bc67e5?auto=format&fit=crop&w=900&q=80" alt="George Panagopoulos" class="w-full aspect-[4/5] object-cover grayscale">
+                            </div>
+                        </div>
+                        <div class="md:col-span-7 reveal">
+                            <p class="font-sans text-[11px] tracking-[0.32em] uppercase text-silver mb-3">BEHIND THE LENS</p>
+                            <h1 class="font-serif text-4xl sm:text-5xl font-normal text-white mb-6">About Me</h1>
+                            <div class="space-y-4 text-silver text-sm leading-relaxed mb-10">
+                                <p>Καλώς ήρθατε στο <strong class="text-white font-medium">PHOTORIOUS</strong>. Είμαι ο Γιώργος Παναγόπουλος και η φωτογραφία αποτελεί για μένα έναν τρόπο να παρατηρώ τον κόσμο με ησυχία — να απομονώνω τη γεωμετρία της αρχιτεκτονικής, τις σκιές της πόλης και την ατμόσφαιρα του τοπίου.</p>
+                                <p>Είτε με επαγγελματικό εξοπλισμό, είτε με drone από ψηλά, είτε αυθόρμητα με ένα κινητό τηλέφωνο (mobilography), στόχος κάθε κάδρου είναι η αυθεντικότητα της στιγμής και η κινηματογραφική αφήγηση.</p>
+                            </div>
+
+                            <div class="border-t border-borderdark pt-8">
+                                <h2 class="font-sans text-[11px] tracking-[0.28em] uppercase text-white mb-5">ΕΞΟΠΛΙΣΜΟΣ / GEAR</h2>
+                                <ul class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-silver">
+                                    <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-white/50"></span>Mirrorless Full-Frame Camera</li>
+                                    <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-white/50"></span>Prime Lenses 24mm / 35mm / 50mm</li>
+                                    <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-white/50"></span>Aerial Drone (Hasselblad Camera)</li>
+                                    <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-white/50"></span>Smartphone Pro (Mobilography)</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            `;
+        }
+
+        /* ===================================================================
+           7. ACHIEVEMENTS (#achievements)
+        =================================================================== */
+        function renderAchievementsPage(container) {
+            const items = [
+                { year: "2025", title: "Διάκριση σε Διεθνή Διαγωνισμό Ασπρόμαυρης Φωτογραφίας", desc: "Κατηγορία Street & Architectural Photography — Honorable Mention." },
+                { year: "2024", title: "Συμμετοχή σε Ομαδική Έκθεση Φωτογραφίας", desc: "Παρουσίαση επιλεγμένων έργων από τη σειρά «City Life»." },
+                { year: "2023", title: "Δημοσίευση Φωτογραφικού Αφιερώματος", desc: "Έντυπη και ψηφιακή δημοσίευση λήψεων Aerial & Landscape Photography." },
+                { year: "2022", title: "Βραβείο Κοινού — Mobilography Showcase", desc: "Διάκριση για νυχτερινή φωτογραφία δρόμου με κινητό." }
+            ];
+
+            container.innerHTML = `
+                <section class="page-enter py-16 sm:py-24 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center max-w-2xl mx-auto mb-16">
+                        <p class="font-sans text-[11px] tracking-[0.32em] uppercase text-silver mb-3">RECOGNITION</p>
+                        <h1 class="font-serif text-4xl sm:text-5xl font-normal text-white mb-4">Achievements</h1>
+                        <p class="text-silver text-sm leading-relaxed font-light">Επιλεγμένες διακρίσεις, εκθέσεις και δημοσιεύσεις.</p>
+                    </div>
+
+                    <div class="space-y-8 border-l border-borderdark pl-8 ml-2">
+                        ${items.map(item => `
+                            <div class="reveal relative">
+                                <span class="absolute -left-[37px] top-1.5 w-2.5 h-2.5 rounded-full bg-white border-2 border-pureblack"></span>
+                                <span class="font-sans text-[11px] tracking-[0.25em] text-silver block mb-1">${item.year}</span>
+                                <h2 class="font-serif text-2xl text-white mb-1">${item.title}</h2>
+                                <p class="text-silver text-sm font-light">${item.desc}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </section>
+            `;
+        }
+
+        /* ===================================================================
+           8. CONTACT (#contact)
+        =================================================================== */
+        function renderContactPage(container) {
+            container.innerHTML = `
+                <section class="page-enter py-16 sm:py-24 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center max-w-2xl mx-auto mb-14">
+                        <p class="font-sans text-[11px] tracking-[0.32em] uppercase text-silver mb-3">GET IN TOUCH</p>
+                        <h1 class="font-serif text-4xl sm:text-5xl font-normal text-white mb-4">Contact</h1>
+                        <p class="text-silver text-sm leading-relaxed font-light">Για συνεργασίες, εκτυπώσεις ή το Mentor Project, επικοινωνήστε απευθείας μαζί μου.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-10">
+                        <div class="md:col-span-4 space-y-6 text-sm">
+                            <div>
+                                <p class="font-sans text-[10px] tracking-[0.25em] uppercase text-silver mb-1">EMAIL</p>
+                                <a href="mailto:info@photorious.gr" class="text-white hover:text-silver transition-colors">info@photorious.gr</a>
+                            </div>
+                            <div>
+                                <p class="font-sans text-[10px] tracking-[0.25em] uppercase text-silver mb-1">ΤΟΠΟΘΕΣΙΑ</p>
+                                <p class="text-white">Ελλάδα</p>
+                            </div>
+                            <div>
+                                <p class="font-sans text-[10px] tracking-[0.25em] uppercase text-silver mb-2">SOCIAL</p>
+                                <div class="flex gap-3 text-silver text-xs">
+                                    <a href="https://instagram.com" target="_blank" rel="noopener" class="hover:text-white transition-colors">Instagram</a>
+                                    <span>·</span>
+                                    <a href="https://facebook.com" target="_blank" rel="noopener" class="hover:text-white transition-colors">Facebook</a>
+                                    <span>·</span>
+                                    <a href="https://youtube.com" target="_blank" rel="noopener" class="hover:text-white transition-colors">YouTube</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-8">
+                            <!--
+                                ΟΔΗΓΙΑ ΓΙΑ ΠΡΑΓΜΑΤΙΚΗ ΑΠΟΣΤΟΛΗ EMAIL (ΔΩΡΕΑΝ):
+                                Προσθέστε action="https://formspree.io/f/ΤΟ_ID_ΣΑΣ" method="POST" στη φόρμα
+                                (ή χρησιμοποιήστε Web3Forms: action="https://api.web3forms.com/submit").
+                            -->
+                            <form id="contact-form" class="space-y-5 bg-surface p-6 sm:p-8 rounded-lg border border-borderdark">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                    <div>
+                                        <label for="name" class="block font-sans text-[10px] tracking-[0.2em] uppercase text-silver mb-2">Όνομα</label>
+                                        <input type="text" id="name" name="name" required placeholder="Το όνομά σας" class="w-full bg-pureblack border border-borderdark rounded-md px-4 py-3 text-sm text-white placeholder-silver/40 focus:outline-none focus:border-white/50">
+                                    </div>
+                                    <div>
+                                        <label for="email" class="block font-sans text-[10px] tracking-[0.2em] uppercase text-silver mb-2">Email</label>
+                                        <input type="email" id="email" name="email" required placeholder="email@example.com" class="w-full bg-pureblack border border-borderdark rounded-md px-4 py-3 text-sm text-white placeholder-silver/40 focus:outline-none focus:border-white/50">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label for="message" class="block font-sans text-[10px] tracking-[0.2em] uppercase text-silver mb-2">Μήνυμα</label>
+                                    <textarea id="message" name="message" rows="4" required placeholder="Γράψτε το μήνυμά σας..." class="w-full bg-pureblack border border-borderdark rounded-md px-4 py-3 text-sm text-white placeholder-silver/40 focus:outline-none focus:border-white/50 resize-none"></textarea>
+                                </div>
+                                <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+                                    <p id="form-status" class="text-xs text-emerald-400 hidden"></p>
+                                    <button type="submit" class="w-full sm:w-auto px-8 py-3 rounded-full border border-white/40 bg-white/5 hover:bg-white hover:text-black font-sans text-[11px] tracking-[0.25em] uppercase transition-all duration-300">
+                                        ΑΠΟΣΤΟΛΗ
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+            `;
+
+            document.getElementById('contact-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const status = document.getElementById('form-status');
+                status.textContent = "Ευχαριστούμε! Το μήνυμά σας στάλθηκε (δοκιμαστική λειτουργία).";
+                status.classList.remove('hidden');
+                e.target.reset();
+            });
+        }
+
+        /* ===================================================================
+           LIGHTBOX, STORY MODAL, FILM MODAL & SEARCH
+        =================================================================== */
         const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+
         function openLightbox(index) {
             currentLightboxIndex = index;
-            updateLightbox();
+            updateLightbox(false);
             lightbox.classList.remove('hidden');
             lightbox.classList.add('flex');
             document.body.style.overflow = 'hidden';
         }
-
         function closeLightbox() {
             lightbox.classList.add('hidden');
             lightbox.classList.remove('flex');
             document.body.style.overflow = '';
         }
-
-        function updateLightbox() {
-            const photo = filteredPhotos[currentLightboxIndex];
-            document.getElementById('lightbox-img').src = photo.image;
-            document.getElementById('lightbox-title').textContent = photo.title;
-            document.getElementById('lightbox-meta').textContent = `${photo.category}  ·  ${photo.exif}`;
-            document.getElementById('lightbox-counter').textContent = `${currentLightboxIndex + 1} / ${filteredPhotos.length}`;
+        function updateLightbox(animate = true) {
+            const photo = currentGalleryPhotos[currentLightboxIndex];
+            if (!photo) return;
+            const applyData = () => {
+                lightboxImg.src = photo.image;
+                lightboxImg.alt = photo.title;
+                document.getElementById('lightbox-title').textContent = photo.title;
+                document.getElementById('lightbox-category').textContent = photo.category;
+                document.getElementById('lightbox-exif').innerHTML = `
+                    <span>${photo.camera}</span><span class="text-white/30">•</span>
+                    <span>${photo.lens}</span><span class="text-white/30">•</span>
+                    <span>${photo.aperture}</span><span class="text-white/30">•</span>
+                    <span>${photo.shutter}</span><span class="text-white/30">•</span>
+                    <span>${photo.iso}</span>
+                `;
+                document.getElementById('lightbox-counter').textContent = `${currentLightboxIndex + 1} / ${currentGalleryPhotos.length}`;
+            };
+            if (animate) {
+                lightboxImg.classList.add('switching');
+                setTimeout(() => { applyData(); lightboxImg.classList.remove('switching'); }, 200);
+            } else {
+                applyData();
+            }
+        }
+        function prevLightboxPhoto() {
+            currentLightboxIndex = (currentLightboxIndex - 1 + currentGalleryPhotos.length) % currentGalleryPhotos.length;
+            updateLightbox(true);
+        }
+        function nextLightboxPhoto() {
+            currentLightboxIndex = (currentLightboxIndex + 1) % currentGalleryPhotos.length;
+            updateLightbox(true);
         }
 
         document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
-        document.getElementById('lightbox-prev').addEventListener('click', () => {
-            currentLightboxIndex = (currentLightboxIndex - 1 + filteredPhotos.length) % filteredPhotos.length;
-            updateLightbox();
-        });
-        document.getElementById('lightbox-next').addEventListener('click', () => {
-            currentLightboxIndex = (currentLightboxIndex + 1) % filteredPhotos.length;
-            updateLightbox();
-        });
+        document.getElementById('lightbox-prev').addEventListener('click', prevLightboxPhoto);
+        document.getElementById('lightbox-next').addEventListener('click', nextLightboxPhoto);
         lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
 
-        // Υποστήριξη πληκτρολογίου για Lightbox & Modals
-        document.addEventListener('keydown', (e) => {
-            if (!lightbox.classList.contains('hidden')) {
-                if (e.key === 'Escape') closeLightbox();
-                if (e.key === 'ArrowLeft') { currentLightboxIndex = (currentLightboxIndex - 1 + filteredPhotos.length) % filteredPhotos.length; updateLightbox(); }
-                if (e.key === 'ArrowRight') { currentLightboxIndex = (currentLightboxIndex + 1) % filteredPhotos.length; updateLightbox(); }
-            }
-            if (e.key === 'Escape') {
-                closeSearch();
-                closeStoryModal();
-                closeFilmModal();
-            }
-        });
+        // Lightbox Touch Swipe
+        let lx = 0;
+        lightbox.addEventListener('touchstart', (e) => { lx = e.changedTouches[0].screenX; }, { passive: true });
+        lightbox.addEventListener('touchend', (e) => {
+            const diff = lx - e.changedTouches[0].screenX;
+            if (Math.abs(diff) > 45) { if (diff > 0) nextLightboxPhoto(); else prevLightboxPhoto(); }
+        }, { passive: true });
 
-        /* -------------------------------------------------------------------
-           PHOTO STORIES & SHORT FILMS
-        ------------------------------------------------------------------- */
-        function renderStories() {
-            document.getElementById('stories-grid').innerHTML = PHOTO_STORIES.map((story, idx) => `
-                <article onclick="openStoryModal(${idx})" class="group bg-surface border border-borderdark rounded-lg overflow-hidden cursor-pointer hover:border-white/30 transition-all">
-                    <div class="aspect-[16/10] overflow-hidden">
-                        <img src="${story.image}" alt="${story.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
-                    </div>
-                    <div class="p-6">
-                        <p class="font-sans text-[10px] tracking-[0.2em] uppercase text-silver mb-2">${story.date}</p>
-                        <h3 class="font-serif text-xl text-white mb-2 group-hover:text-white/90">${story.title}</h3>
-                        <p class="text-silver text-xs leading-relaxed mb-4">${story.excerpt}</p>
-                        <span class="font-sans text-[10px] tracking-[0.2em] uppercase text-white/80 group-hover:text-white inline-flex items-center gap-1">
-                            ΑΝΑΓΝΩΣΗ &rarr;
-                        </span>
-                    </div>
-                </article>
-            `).join('');
-        }
-
+        // Story Modal
         function openStoryModal(idx) {
-            const story = PHOTO_STORIES[idx];
+            const story = STORIES[idx];
             document.getElementById('story-modal-img').src = story.image;
             document.getElementById('story-modal-date').textContent = story.date;
             document.getElementById('story-modal-title').textContent = story.title;
             document.getElementById('story-modal-body').innerHTML = story.content.map(p => `<p>${p}</p>`).join('');
+            document.getElementById('story-modal-series').innerHTML = (story.series || []).map(img => `
+                <img src="${img}" alt="${story.title}" class="w-full h-48 object-cover rounded-md border border-borderdark">
+            `).join('');
             document.getElementById('story-modal').classList.remove('hidden');
             document.getElementById('story-modal').classList.add('flex');
+            document.body.style.overflow = 'hidden';
         }
         function closeStoryModal() {
             document.getElementById('story-modal').classList.add('hidden');
             document.getElementById('story-modal').classList.remove('flex');
+            document.body.style.overflow = '';
         }
         document.getElementById('close-story-modal').addEventListener('click', closeStoryModal);
+        document.getElementById('story-modal').addEventListener('click', (e) => { if (e.target.id === 'story-modal') closeStoryModal(); });
 
-        function renderFilms() {
-            document.getElementById('films-grid').innerHTML = SHORT_FILMS.map((film, idx) => `
-                <div onclick="openFilmModal(${idx})" class="group relative aspect-video rounded-lg overflow-hidden border border-borderdark cursor-pointer bg-surface">
-                    <img src="${film.thumbnail}" alt="${film.title}" class="w-full h-full object-cover opacity-80 group-hover:scale-105 group-hover:opacity-60 transition-all duration-700">
-                    <div class="absolute inset-0 flex flex-col items-center justify-center p-4 text-center">
-                        <div class="w-14 h-14 rounded-full border border-white/60 bg-black/40 backdrop-blur-sm flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-white group-hover:text-black transition-all">
-                            <svg class="w-5 h-5 ml-0.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                        </div>
-                        <h3 class="font-serif text-2xl text-white">${film.title}</h3>
-                        <span class="font-sans text-[10px] tracking-[0.25em] text-silver mt-1">${film.duration}</span>
-                    </div>
-                </div>
-            `).join('');
-        }
-
+        // Film Modal
         function openFilmModal(idx) {
-            const film = SHORT_FILMS[idx];
+            const film = FILMS[idx];
             document.getElementById('film-modal-title').textContent = film.title;
             const embedBox = document.getElementById('film-modal-embed');
             if (film.embedUrl) {
-                embedBox.innerHTML = `<iframe src="${film.embedUrl}" class="w-full h-full" frameborder="0" allowfullscreen></iframe>`;
+                embedBox.innerHTML = `<iframe src="${film.embedUrl}" class="w-full h-full" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
             } else {
-                embedBox.innerHTML = `<div class="text-center p-8"><p class="text-silver text-sm mb-2">Εδώ θα εμφανίζεται το βίντεό σας από YouTube ή Vimeo.</p><p class="text-silver/60 text-xs">Απλώς προσθέστε το embed link στον πίνακα <code>SHORT_FILMS</code> στον κώδικα.</p></div>`;
+                embedBox.innerHTML = `<div class="text-center p-8"><p class="text-silver text-sm mb-2">Εδώ θα προβάλλεται το βίντεό σας από YouTube ή Vimeo.</p><p class="text-silver/60 text-xs">Προσθέστε το embed URL στον πίνακα <code>FILMS</code> στην αρχή του κώδικα.</p></div>`;
             }
             document.getElementById('film-modal').classList.remove('hidden');
             document.getElementById('film-modal').classList.add('flex');
+            document.body.style.overflow = 'hidden';
         }
         function closeFilmModal() {
             document.getElementById('film-modal').classList.add('hidden');
             document.getElementById('film-modal').classList.remove('flex');
             document.getElementById('film-modal-embed').innerHTML = '';
+            document.body.style.overflow = '';
         }
         document.getElementById('close-film-modal').addEventListener('click', closeFilmModal);
+        document.getElementById('film-modal').addEventListener('click', (e) => { if (e.target.id === 'film-modal') closeFilmModal(); });
 
-        /* -------------------------------------------------------------------
-           ΑΝΑΖΗΤΗΣΗ, MOBILE MENU, ΦΟΡΜΑ & SCROLL EFFECTS
-        ------------------------------------------------------------------- */
+        // Search Modal
         const searchModal = document.getElementById('search-modal');
         const searchInput = document.getElementById('search-input');
         const searchResults = document.getElementById('search-results');
@@ -927,58 +1240,79 @@
         searchInput.addEventListener('input', (e) => {
             const q = e.target.value.toLowerCase().trim();
             if (!q) { searchResults.innerHTML = ''; return; }
-            const matches = GALLERY_PHOTOS.filter(p => p.title.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
-            searchResults.innerHTML = matches.length ? matches.map(m => `
-                <button onclick="closeSearch(); navigateToCategory('${m.category}')" class="w-full flex items-center gap-4 p-3 rounded-md hover:bg-white/5 text-left transition-colors">
-                    <img src="${m.image}" class="w-14 h-10 object-cover rounded-sm">
-                    <div>
-                        <p class="font-serif text-white text-sm">${m.title}</p>
-                        <p class="font-sans text-[10px] tracking-[0.2em] uppercase text-silver">${m.category}</p>
-                    </div>
-                </button>
-            `).join('') : `<p class="text-silver text-sm">Δεν βρέθηκαν αποτελέσματα για «${q}».</p>`;
+            const photoMatches = GALLERY_PHOTOS.filter(p => p.title.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
+            const storyMatches = STORIES.filter(s => s.title.toLowerCase().includes(q) || s.excerpt.toLowerCase().includes(q));
+            let html = '';
+            photoMatches.forEach(m => {
+                html += `
+                    <a href="#${m.route}" onclick="closeSearch()" class="w-full flex items-center gap-4 p-3 rounded-md hover:bg-white/5 text-left transition-colors">
+                        <img src="${m.image}" class="w-14 h-10 object-cover rounded-sm">
+                        <div>
+                            <p class="font-serif text-white text-sm">${m.title}</p>
+                            <p class="font-sans text-[10px] tracking-[0.2em] uppercase text-silver">GALLERY · ${m.category}</p>
+                        </div>
+                    </a>`;
+            });
+            storyMatches.forEach((s, idx) => {
+                html += `
+                    <button onclick="closeSearch(); window.location.hash='#stories'; setTimeout(() => openStoryModal(${idx}), 100);" class="w-full flex items-center gap-4 p-3 rounded-md hover:bg-white/5 text-left transition-colors">
+                        <img src="${s.image}" class="w-14 h-10 object-cover rounded-sm">
+                        <div>
+                            <p class="font-serif text-white text-sm">${s.title}</p>
+                            <p class="font-sans text-[10px] tracking-[0.2em] uppercase text-silver">PHOTO STORY</p>
+                        </div>
+                    </button>`;
+            });
+            searchResults.innerHTML = html || `<p class="text-silver text-sm">Δεν βρέθηκαν αποτελέσματα για «${q}».</p>`;
         });
 
-        // Mobile Drawer
+        // Mobile Drawer & Expandable Gallery Submenu
         const mobileDrawer = document.getElementById('mobile-drawer');
-        document.getElementById('mobile-menu-btn').addEventListener('click', () => { mobileDrawer.classList.remove('hidden'); mobileDrawer.classList.add('flex'); });
-        function closeMobileMenu() { mobileDrawer.classList.add('hidden'); mobileDrawer.classList.remove('flex'); }
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            mobileDrawer.classList.remove('hidden');
+            mobileDrawer.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        });
+        function closeMobileMenu() {
+            mobileDrawer.classList.add('hidden');
+            mobileDrawer.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
         document.getElementById('close-mobile-menu').addEventListener('click', closeMobileMenu);
-
-        // Contact Form (Δοκιμαστική υποβολή χωρίς alert)
-        document.getElementById('contact-form').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const status = document.getElementById('form-status');
-            status.textContent = "Ευχαριστούμε! Το μήνυμά σας καταχωρήθηκε (δοκιμαστική λειτουργία).";
-            status.classList.remove('hidden');
-            e.target.reset();
+        document.getElementById('mobile-gallery-toggle').addEventListener('click', () => {
+            document.getElementById('mobile-gallery-submenu').classList.toggle('hidden');
+            document.getElementById('mobile-gallery-chevron').classList.toggle('rotate-180');
         });
 
-        // Back-to-Top & Scroll Reveal
-        const backToTop = document.getElementById('back-to-top');
-        window.addEventListener('scroll', () => {
-            if (window.scrollY > 500) {
-                backToTop.classList.remove('opacity-0', 'pointer-events-none');
-            } else {
-                backToTop.classList.add('opacity-0', 'pointer-events-none');
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (!lightbox.classList.contains('hidden')) {
+                if (e.key === 'Escape') closeLightbox();
+                if (e.key === 'ArrowLeft') prevLightboxPhoto();
+                if (e.key === 'ArrowRight') nextLightboxPhoto();
+            } else if (e.key === 'Escape') {
+                closeSearch();
+                closeStoryModal();
+                closeFilmModal();
+                closeMobileMenu();
             }
         });
-        backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) entry.target.classList.add('visible');
-            });
-        }, { threshold: 0.12 });
-        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        // Scroll Reveal Observer
+        function initScrollReveal() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        }
 
-        // Αρχικοποίηση
-        document.getElementById('year').textContent = new Date().getFullYear();
-        initSlider();
-        renderFilters();
-        renderGallery();
-        renderStories();
-        renderFilms();
+        // Αρχική φόρτωση της τρέχουσας σελίδας
+        renderRoute();
     </script>
 </body>
 </html>
